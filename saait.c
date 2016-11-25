@@ -532,8 +532,15 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 		value = v->value;
 
 		/* TODO: optimize output directly (buffered) */
-		if (op == '%')
+		if (op == '%') {
 			value = readfile(value);
+			fputs(value, fp);
+			free(value);
+			for (e = s; *e && *e != '}'; e++)
+				;
+			s = e;
+			continue;
+		}
 
 		/* format date */
 		if (*s == '@') {
@@ -559,9 +566,6 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 			xmlencode(value, fp);
 		else
 			fputs(value, fp);
-
-		if (op == '%')
-			free(value);
 	}
 }
 
