@@ -39,15 +39,8 @@ variables set by program:
 
 
 TODO:
-basefile
 file (if not already set)
 filename
-url
-urlfull / urlabsolute / absoluteurl
-datecreated
-dateupdated
-RFC* formatted dates (for RSS, Atom, etc).
-
 
 
 mandatory variables:
