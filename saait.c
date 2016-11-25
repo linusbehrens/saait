@@ -469,15 +469,11 @@ void
 writepage(FILE *fp, const char *filename, struct config *c, char *s)
 {
 	struct variable *var, *v;
-	char *key, escape, *e, *value;
-	size_t keylen, line = 0;
-	int op;
-
-	char *tmp; /* TODO */
-	/* TODO */
-	time_t t = 0;
 	struct tm tm;
-	char outtime[256];
+	time_t t;
+	int op, tmp;
+	char *key, escape, *e, *value, outtime[256];
+	size_t keylen, line = 0;
 
 	for (; *s; s++) {
 		/* TODO: error if unterminated */
@@ -544,14 +540,15 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 				;
 
 			parsetime(v->value, &t, &tm, NULL);
+			/* temporary NUL terminate */
+			tmp = *e;
+			*e = '\0';
 
-			/* TODO: check */
-			tmp = estrndup(s, e - s);
-			if (!strftime(outtime, sizeof(outtime), tmp, &tm)) {
+			if (!strftime(outtime, sizeof(outtime), s, &tm)) {
 				fprintf(stderr, "strftime: %s\n", strerror(errno));
 				exit(1);
 			}
-			free(tmp);
+			*e = tmp;
 
 			value = outtime;
 			s = e;
