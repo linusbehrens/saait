@@ -472,6 +472,7 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 	/* TODO: revert static key size */
 	char key[64], escape, *e, *value;
 	size_t keylen, line = 0;
+	int op;
 
 	char *tmp; /* TODO */
 	/* TODO */
@@ -481,10 +482,11 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 
 	for (; *s; s++) {
 		/* TODO: error if unterminated */
-
-		switch (*s) {
-		case '#':
-		case '$':
+		op = *s;
+		switch (op) {
+		case '%': /* insert contents of filename set in variable */
+		case '#': /* insert value non-escaped */
+		case '$': /* insert value escaped */
 			escape = (*s == '$');
 			if (*(s + 1) == '{') {
 				s += 2;
@@ -538,11 +540,14 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 		}
 		value = v->value;
 
+		if (op == '%')
+			value = readfile(value);
+
+		/* format date */
 		if (*s == '@') {
 			for (e = ++s; *e && *e != '}'; e++)
 				;
 
-			/* TODO: check with different input timezones */
 			parsetime(v->value, &t, &tm, NULL);
 
 			/* TODO: check */
@@ -561,6 +566,9 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 			xmlencode(value, fp);
 		else
 			fputs(value, fp);
+
+		if (op == '%')
+			free(value);
 	}
 }
 
@@ -581,7 +589,7 @@ main(int argc, char *argv[])
 	struct config *c;
 	DIR *dirp, *dirt;
 	struct dirent *dp, *dt;
-	char *p, *content, *base, *basefile, file[PATH_MAX], dir[PATH_MAX];
+	char *p, *base, *basefile, file[PATH_MAX], dir[PATH_MAX];
 	char outputfile[PATH_MAX];
 	int i, r;
 
@@ -689,17 +697,16 @@ main(int argc, char *argv[])
 			fprintf(stderr, "path truncated: '%s'\n", argv[i]);
 			exit(1);
 		}
-		content = readfile(file);
+
+		/* set file if not set */
+		if (!getvar(c->vars, "file"))
+			setvar(&c->vars, newvar("file", file));
 
 		/* set HTML filename */
 		if ((p = strrchr(file, '/')))
-			setvar(&c->vars, newvar("file", &file[p - file + 1]));
+			setvar(&c->vars, newvar("filename", &file[p - file + 1]));
 		else
-			setvar(&c->vars, newvar("file", file));
-
-		/* set content */
-		setvar(&c->vars, newvar("content", content));
-		free(content);
+			setvar(&c->vars, newvar("filename", file));
 
 		for (t = templates; t; t = t->next) {
 			/* TODO: page is a special case for now */

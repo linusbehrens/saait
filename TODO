@@ -1,30 +1,4 @@
-x RSS time is in GMT...
-
-
-parse time (localtime vs gmtime?).
-	TODO: read times specified without timezone as localtime (not GMT).
-	TODO: when timezone is specified use it.
-	TODO: use strftime to show using timezone.
-	TODO: change siteupdated atom/rss format (don't hardcode GMT).
-
-
-write alot better documentation.
-
-make time variable special? something like (syntax should change):
-
-
-? read file and output data.
-%{"filename"}
-
-? execute and insert output::
-!{"command"}
-
-x interpret a few formats:
-%Y-%m-%d %H:%M:%S
-%Y-%m-%d %H:%M
-%Y-%m-%dT%H:%M:%SZ
-%Y-%m-%dT%H:%M:%S
-
+improve documentation
 
 make template structure:
 
@@ -43,12 +17,7 @@ must work on: Linux, OpenBSD, MingW (Windows).
 	OpenBSD libc
 
 
-cfg: date timezone: created, updated
-
-
-set builddate as variable to use.
-set RFC and standard date as variable to use.
-
-show line number in error
-max 500 LOC
-pledge
+- show line number in error
+	improve
+- max 1000 LOC
+x pledge

@@ -7,7 +7,10 @@ Some parts are intentionally hardcoded, C knowledge is required.
 
 
 Dependencies:
-	requires non-standard field tm_gmtoff in struct tm.
+-------------
+- C compiler
+- libc
+- requires non-standard field tm_gmtoff in struct tm.
 
 
 Directory structure for pages:
@@ -26,6 +29,9 @@ The files are saved as output/<templatename>.ext
 
 the templatename "page" is special and will be used per page.
 
+otherwise the directory name is used as the output file, for example
+templates/atom.xml/templatefiles* will be: output/atom.xml
+
 
 Cfg file:
 
@@ -34,6 +40,8 @@ variables set by program:
 
 TODO:
 basefile
+file (if not already set)
+filename
 url
 urlfull / urlabsolute / absoluteurl
 datecreated
@@ -62,3 +70,9 @@ created_rss  and updated_rss    RSS date
 Variables:
 ${}    escaped HTML/XML string.
 #{}    literal string.
+%{}    insert contents of file of variable value.
+
+Date format:
+${value@date format}
+#{value@date format}
+%{value@date format}

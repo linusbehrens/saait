@@ -1,1 +1,1 @@
-${siteurl}/${file}
+${siteurl}/${filename}
