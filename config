@@ -1,0 +1,25 @@
+# defaults: but can be overwritten by any page.
+
+# last updated the site.
+siteupdated=2016-11-18 15:48:12
+
+# site title (part of ${pagetitle} probably).
+sitetitle=Codemadness
+# prefix site url.
+siteurl=http://www.codemadness.nl
+# site mail used for contact "mail link".
+sitemail=hiltjo@AT@codemadness.DOT.org
+
+# page
+
+# page language.
+lang=en
+# site author (global).
+# site keywords (global default), don't use too many.
+keywords=blog, suckless, dwm-hiltjo
+# site description (global default).
+description=blog with various projects and articles about computer-related things
+author=hiltjo
+
+# default title
+title=Posts

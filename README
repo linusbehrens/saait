@@ -1,0 +1,64 @@
+saait - the most boring static page generator
+
+Meaning of saai (dutch): boring
+Pronounciation:          site
+
+Some parts are intentionally hardcoded, C knowledge is required.
+
+
+Dependencies:
+	requires non-standard field tm_gmtoff in struct tm.
+
+
+Directory structure for pages:
+
+- pages/file1.html
+- pages/file1.cfg
+
+
+Directory structure for templates:
+
+- templates/<templatename>_item.ext
+- templates/<templatename>_header.ext
+- templates/<templatename>_footer.ext
+
+The files are saved as output/<templatename>.ext
+
+the templatename "page" is special and will be used per page.
+
+
+Cfg file:
+
+variables set by program:
+
+
+TODO:
+basefile
+url
+urlfull / urlabsolute / absoluteurl
+datecreated
+dateupdated
+RFC* formatted dates (for RSS, Atom, etc).
+
+
+
+mandatory variables:
+
+title
+description
+id
+
+variables:
+created: format: YYYY-mm-dd HH:MM, when not set will use minimum creation date of file .cfg or .html
+updated: format: YYYY-mm-dd HH:MM, when not set will use maximum modified date of file .cfg or .html
+
+These will be set when 'created' and 'updated' is parsed:
+
+created_date and updated_date   YYYY-mm-dd
+created_atom and updated_atom   RFC822 date
+created_rss  and updated_rss    RSS date
+
+
+Variables:
+${}    escaped HTML/XML string.
+#{}    literal string.

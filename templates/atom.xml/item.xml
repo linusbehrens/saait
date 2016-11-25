@@ -1,0 +1,12 @@
+<entry>
+	<title type="html">${title}</title>
+	<link rel="alternate" type="text/html" href="${siteurl}/${file}" />
+	<id>${siteurl}/${file}</id>
+	<updated>${updated@%Y-%m-%dT%H:%M:%S%z}</updated>
+	<published>${created@%Y-%m-%dT%H:%M:%S%z}</published>
+	<author>
+		<name>${author}</name>
+		<uri>${siteurl}</uri>
+	</author>
+	<summary type="html">${description}</summary>
+</entry>

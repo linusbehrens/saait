@@ -1,0 +1,41 @@
+<p>
+	S3TC (also known as DXTn or DXTC) is a patented lossy texture compression algorithm. See: <a href="http://en.wikipedia.org/wiki/S3TC">http://en.wikipedia.org/wiki/S3TC</a> for more detailed information.
+	Many games use S3TC and if you use Wine to play games you definitely want to enable it if your graphics card supports it.
+
+	Because this algorithm is <a href="http://dri.freedesktop.org/wiki/S3TC/">patented it is disabled by default on many Linux distributions</a>.
+</p>
+
+<p>
+	To enable it you can install the library "libtxc" if your favorite OS has not installed it already.
+
+	For easy configuration you can install the optional utility DRIconf, which you can find at: <a href="http://dri.freedesktop.org/wiki/DriConf">http://dri.freedesktop.org/wiki/DriConf</a>.
+	DriConf can safely be removed after configuration.
+</p>
+
+<h2 id="steps"><a href="#steps">Steps to enable it</a></h2>
+<ol>
+	<li>
+		<p>Install libtxc_dxtn</p>
+		<p>ArchLinux:</p>
+		<pre><code> # pacman -S libtxc_dxtn</code></pre>
+		<p>Debian:</p>
+		<pre><code> # aptitude install libtxc-dxtn-s2tc0</code></pre>
+	</li>
+	<li>
+		<p>Install driconf (optional).</p>
+		<p>ArchLinux:</p>
+		<pre><code> # pacman -S driconf</code></pre>
+		<p>Debian:</p>
+		<pre><code> # aptitude install driconf</code></pre>
+	</li>
+	<li>
+		<p>Run driconf and enable S3TC</p>
+		<a href="/downloads/screenshots/driconf.png"><img src="/downloads/screenshots/driconf-thumb.png" title="Screenshot of DRIconf" alt="Screenshot of DRIconf" width="300" height="266" /></a>
+	</li>
+</ol>
+
+<h2 id="links"><a href="#links">Additional links</a></h2>
+<ol>
+	<li>S3TC: <a href="http://dri.freedesktop.org/wiki/S3TC/">http://dri.freedesktop.org/wiki/S3TC/</a></li>
+	<li>DriConf: <a href="http://dri.freedesktop.org/wiki/DriConf">http://dri.freedesktop.org/wiki/DriConf</a></li>
+</ol>

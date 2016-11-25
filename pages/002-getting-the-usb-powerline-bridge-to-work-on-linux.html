@@ -1,0 +1,97 @@
+<p><strong>NOTE: this guide is obsolete, a working driver is now included in the Linux kernel tree (<a href="http://lkml.org/lkml/2009/4/18/121">since Linux 2.6.31</a>)</strong>
+
+<h2 id="introduction"><a href="#introduction">1. Introduction</a></h2>
+<p>
+A USB to powerline bridge is a network device that instead of using an ordinary ethernet cable (CAT5 for example) or wireless LAN it uses the powerlines as a network to communicate with similar devices.
+A more comprehensive explanation of what it is and how it works you can find <a href="http://en.wikipedia.org/wiki/IEEE_1901">here</a>.
+</p>
+
+<p>Known products that use the Intellon 51x1 chipset:</p>
+<ul>
+	<li>MicroLink dLAN USB</li>
+	<li>"Digitus network"</li>
+	<li>Intellon USB Ethernet powerline adapter</li>
+	<li>Lots of other USB-powerline adapters...</li>
+</ul>
+
+<p>To check if your device is supported:</p>
+<pre><code>$ lsusb | grep -i 09e1
+Bus 001 Device 003: ID 09e1:5121 Intellon Corp.</code></pre>
+<p>If the vendor (09e1) and product (5121) ID match then it's probably supported.</p>
+
+<h2 id="installation"><a href="#installation">2. Installation</a></h2>
+<p>Get drivers from the official site<sup><a href="http://www.devolo.co.uk/consumer/downloads-44-microlink-dlan-usb.html?l=en">1</a></sup> or here<sup><a href="/downloads/int51x1/dLAN-linux-package-v4.tar.gz">2</a></sup>. The drivers from the official site are more up-to-date.</p>
+
+<p>Extract them:</p>
+<pre><code>$ tar -xzvf dLAN-linux-package-v4.tar.gz</code></pre>
+
+<p>Go to the extracted directory and compile them:</p>
+<pre><code>$ ./configure
+$ make</code></pre>
+
+<p>Depending on the errors you got you might need to download<sup><a href="/downloads/int51x1/int51x1.patch">3</a></sup> and apply my patch:</p>
+<pre><code>$ cd dLAN-linux-package-v4/     (or other path to the source code)
+$ patch &lt; int51x1.patch</code></pre>
+
+<p>Try again:</p>
+<pre><code>$ ./configure
+$ make</code></pre>
+
+<p>If that failed try:</p>
+<pre><code>$ ./configure
+$ KBUILD_NOPEDANTIC=1 make</code></pre>
+
+<p>If that went ok install the drivers (as root):</p>
+<pre><code># make install</code></pre>
+
+<p>Check if the "devolo_usb" module is loaded:</p>
+<pre><code>$ lsmod | grep -i devolo_usb</code></pre>
+<p>If it shows up then it's loaded. Now check if the interface is added:</p>
+<pre><code>$ ifconfig -a | grep -i dlanusb
+dlanusb0 Link encap:Ethernet HWaddr 00:12:34:56:78:9A</code></pre>
+
+<h2 id="configuration"><a href="#configuration">3. Configuration</a></h2>
+<p>It is assumed you use a static ip, otherwise you can just use your DHCP client to get an unused IP address from your DHCP server. Setting up the interface is done like this (change the IP address and netmask accordingly if it's different):</p>
+<pre><code># ifconfig dlanusb0 192.168.2.12 netmask 255.255.255.0</code></pre>
+
+<h2 id="check-network"><a href="#check-network">4. Checking if the network works</a></h2>
+<p>Try to ping an IP address on your network to test for a working connection:</p>
+<pre><code>$ ping 192.168.2.1
+PING 192.168.2.1 (192.168.2.1) 56(84) bytes of data.
+64 bytes from 192.168.2.1: icmp_seq=1 ttl=30 time=2.49 ms
+64 bytes from 192.168.2.1: icmp_seq=2 ttl=30 time=3.37 ms
+64 bytes from 192.168.2.1: icmp_seq=3 ttl=30 time=2.80 ms
+--- 192.168.2.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2005ms
+rtt min/avg/max/mdev = 2.497/2.891/3.374/0.368 ms</code></pre>
+
+<p>
+You can now set up a network connection like you normally do with any ethernet device.
+The route can be added like this for example:</p>
+<pre><code># route add -net 0.0.0.0 netmask 0.0.0.0 gw 192.168.2.1 dlanusb0</code></pre>
+
+<p>Change the IP address of your local gateway accordingly. Also make sure your nameserver is set in /etc/resolv.conf, something like:</p>
+<pre><code>nameserver 192.168.2.1</code></pre>
+
+<p>Test your internet connection by doing for example:</p>
+<pre><code>$ ping codemadness.org
+PING codemadness.org (64.13.232.151) 56(84) bytes of data.
+64 bytes from acmkoieeei.gs02.gridserver.com (64.13.232.151): icmp_seq=1 ttl=52 time=156 ms
+64 bytes from acmkoieeei.gs02.gridserver.com (64.13.232.151): icmp_seq=2 ttl=52 time=156 ms
+64 bytes from acmkoieeei.gs02.gridserver.com (64.13.232.151): icmp_seq=3 ttl=52 time=155 ms
+--- codemadness.org ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 1999ms
+rtt min/avg/max/mdev = 155.986/156.312/156.731/0.552 ms</code></pre>
+
+<p>
+If this command failed you probably have not setup your DNS/gateway properly.
+If it worked then good for you :)
+</p>
+
+<h2 id="references"><a href="#references">5. References</a></h2>
+<ol>
+	<li><a href="http://www.devolo.co.uk/consumer/downloads-44-microlink-dlan-usb.html?l=en">Download page of drivers (USB version): http://www.devolo.co.uk/consumer/downloads-44-microlink-dlan-usb.html?l=en</a></li>
+	<li><a href="/downloads/int51x1/dLAN-linux-package-v4.tar.gz">dLAN-linux-package-v4.tar.gz</a></li>
+	<li><a href="/downloads/int51x1/int51x1.patch">Patch for recent 2.6.x kernels</a></li>
+	<li><a href="/downloads/int51x1/INT51X1_datasheet.pdf">INT51X1 datasheet</a></li>
+</ol>
