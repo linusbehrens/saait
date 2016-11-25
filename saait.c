@@ -17,8 +17,6 @@
 #include "arg.h"
 char *argv0;
 
-#define LEN(s) (sizeof(s) / sizeof(*s))
-
 struct config {
 	struct variable *vars;
 };
