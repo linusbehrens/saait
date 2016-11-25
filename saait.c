@@ -469,8 +469,7 @@ void
 writepage(FILE *fp, const char *filename, struct config *c, char *s)
 {
 	struct variable *var, *v;
-	/* TODO: revert static key size */
-	char key[64], escape, *e, *value;
+	char *key, escape, *e, *value;
 	size_t keylen, line = 0;
 	int op;
 
@@ -502,33 +501,29 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 		}
 
 		/* variable case */
+		for (; *s && isspace(*s); s++)
+			;
+		key = s;
 		for (keylen = 0; *s; s++) {
 			if (*s == '}' || *s == '@')
 				break;
-			if (!keylen && isspace(*s))
-				continue;
-			if (keylen + 1 >= sizeof(key)) {
-				fprintf(stderr, "key too long: %s\n", key);
-				exit(1);
-			}
-			key[keylen++] = *s;
-			key[keylen] = '\0';
+			keylen++;
 		}
 		/* trim right whitespace */
 		for (; keylen && isspace(key[keylen - 1]); )
-			key[keylen--] = '\0';
+			keylen--;
 
 		/* page config variables */
 		v = NULL;
 		for (var = c ? c->vars: NULL; var && !v; var = var->next) {
-			if (!strcmp(var->key, key)) {
+			if (keylen == strlen(var->key) && !strncmp(var->key, key, keylen)) {
 				v = var;
 				break;
 			}
 		}
 		/* global config variables */
 		for (var = global ? global->vars : NULL; var && !v; var = var->next) {
-			if (!strcmp(var->key, key)) {
+			if (keylen == strlen(var->key) && !strncmp(var->key, key, keylen)) {
 				v = var;
 				break;
 			}
