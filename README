@@ -57,7 +57,3 @@ Variables:
 ${}    escaped HTML/XML string.
 #{}    literal string.
 %{}    insert contents of file of variable value.
-
-Date format:
-${value@date format}
-#{value@date format}

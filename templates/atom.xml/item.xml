@@ -2,8 +2,8 @@
 	<title type="html">${title}</title>
 	<link rel="alternate" type="text/html" href="${siteurl}/${filename}" />
 	<id>${siteurl}/${filename}</id>
-	<updated>${updated@%Y-%m-%dT%H:%M:%S%z}</updated>
-	<published>${created@%Y-%m-%dT%H:%M:%S%z}</published>
+	<updated>${updated}T00:00:00Z</updated>
+	<published>${created}T00:00:00Z</published>
 	<author>
 		<name>${author}</name>
 		<uri>${siteurl}</uri>

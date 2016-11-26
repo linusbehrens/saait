@@ -37,13 +37,6 @@ static struct {
 		}
 	},
 	{
-		.name = "rss.xml", .blocks = {
-			{ .name = "header.xml" },
-			{ .name = "item.xml" },
-			{ .name = "footer.xml" }
-		}
-	},
-	{
 		.name = "sitemap.xml", .blocks = {
 			{ .name = "header.xml" },
 			{ .name = "item.xml" },
