@@ -13,10 +13,20 @@ Dependencies:
 - requires non-standard field tm_gmtoff in struct tm.
 
 
+Tested and works on:
+--------------------
+- OpenBSD
+- Windows (mingw)
+
+
 Directory structure for pages:
 
 - pages/file1.html
 - pages/file1.cfg
+
+The pages are traversed in reverse alphabetical order. This is to make sure
+the index and other templates are listed from the most recent to oldest
+(for example).
 
 
 Directory structure for templates:
@@ -32,8 +42,11 @@ the templatename "page" is special and will be used per page.
 otherwise the directory name is used as the output file, for example
 templates/atom.xml/templatefiles* will be: output/atom.xml
 
+See config.h to modify the templates.
 
-Cfg file:
+
+Cfg file and template syntax:
+-----------------------------
 
 Variables set:
 file (if not already set)	path to HTML content filename.
