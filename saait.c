@@ -1,6 +1,3 @@
-#include <sys/stat.h>
-#include <sys/types.h>
-
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
@@ -275,7 +272,6 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 	int op;
 
 	for (; *s; s++) {
-		/* TODO: error if unterminated */
 		op = *s;
 		switch (*s) {
 		case '%': /* insert contents of filename set in variable */
@@ -327,7 +323,6 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 		}
 		value = v->value;
 
-		/* TODO: optimize output directly (buffered) */
 		if (op == '%') {
 			value = readfile(value);
 			fputs(value, fp);
@@ -369,10 +364,6 @@ main(int argc, char *argv[])
 	ARGBEGIN {
 	case 'c':
 		configfile = EARGF(usage());
-		break;
-	case 'd':
-	case 'p':
-		pagesdir = EARGF(usage());
 		break;
 	case 'o':
 		outputdir = EARGF(usage());

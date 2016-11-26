@@ -1,7 +1,6 @@
 static const char *configfile  = "config.cfg";
 static const char *outputdir   = "output";
 static const char *templatedir = "templates";
-static const char *pagesdir    = "pages";
 
 enum { BlockHeader = 0, BlockItem, BlockFooter, BlockLast };
 
