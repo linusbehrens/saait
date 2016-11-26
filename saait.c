@@ -415,25 +415,18 @@ main(int argc, char *argv[])
 
 	/* pages */
 	for (i = 1; i < argc; i++) {
-		r = snprintf(file, sizeof(file), "%s", argv[i]);
-		if (r < 0 || (size_t)r >= sizeof(file)) {
-			fprintf(stderr, "path truncated: '%s'\n", argv[i]);
-			exit(1);
-		}
-
-		if ((p = strrchr(file, '.')))
-			*p = '\0';
-		base = estrdup(file);
-		if (p)
-			*p = '.';
+		if ((p = strrchr(argv[i], '.')))
+			base = estrndup(argv[i], p - argv[i]);
+		else
+			base = estrdup(argv[i]);
 
 		/* read config */
-		c = readconfig(file);
+		c = readconfig(argv[i]);
 
 		/* read file data */
 		r = snprintf(file, sizeof(file), "%s.html", base);
 		if (r < 0 || (size_t)r >= sizeof(file)) {
-			fprintf(stderr, "path truncated: '%s'\n", argv[i]);
+			fprintf(stderr, "path truncated: '%s.html'\n", base);
 			exit(1);
 		}
 
