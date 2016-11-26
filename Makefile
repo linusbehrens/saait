@@ -1,6 +1,6 @@
 test: build
 	mkdir -p output
-	./saait
+	./saait `ls -1r pages/*.cfg`
 
 build: clean
 	cc -ggdb saait.c -o saait -Wall -std=c99

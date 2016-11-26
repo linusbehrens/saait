@@ -21,5 +21,5 @@ must work on: Linux, OpenBSD, MingW (Windows).
 
 - show line number in error
 	improve
-- max 1000 LOC
+- about 500 LOC
 x pledge

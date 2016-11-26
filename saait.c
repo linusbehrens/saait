@@ -346,22 +346,6 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 	}
 }
 
-int
-revalphasort(const struct dirent **d1, const struct dirent **d2)
-{
-	return -alphasort(d1, d2);
-}
-
-int selectcfgfile(const struct dirent *d)
-{
-	size_t namelen;
-
-	namelen = strlen(d->d_name);
-
-	return (d->d_name[0] != '.' && namelen > 4 &&
-	       !strcmp(&d->d_name[namelen - 4], ".cfg"));
-}
-
 void
 usage(void)
 {
@@ -374,8 +358,7 @@ main(int argc, char *argv[])
 {
 	struct config *c;
 	char *p, *base, *basefile, file[PATH_MAX], outputfile[PATH_MAX];
-	struct dirent **namelist = NULL;
-	int entries, c, i, j, r;
+	int i, j, r;
 
 #ifdef __OpenBSD__
 	if (pledge("stdio cpath rpath wpath", NULL) == -1) {
@@ -430,23 +413,19 @@ main(int argc, char *argv[])
 			writepage(templates[i].fp, "", NULL, templates[i].blocks[BlockHeader].data);
 	}
 
-	if ((entries = scandir(pagesdir, &namelist, selectcfgfile, revalphasort)) < 0) {
-		fprintf(stderr, "scandir: %s\n", strerror(errno));
-		exit(1);
-	}
-
 	/* pages */
-	for (i = 0; i < entries; i++) {
-		r = snprintf(file, sizeof(file), "%s/%s", pagesdir, namelist[i]->d_name);
+	for (i = 1; i < argc; i++) {
+		r = snprintf(file, sizeof(file), "%s", argv[i]);
 		if (r < 0 || (size_t)r >= sizeof(file)) {
 			fprintf(stderr, "path truncated: '%s'\n", argv[i]);
 			exit(1);
 		}
 
 		if ((p = strrchr(file, '.')))
-			base = estrndup(file, p - file);
-		else
-			base = estrdup(file);
+			*p = '\0';
+		base = estrdup(file);
+		if (p)
+			*p = '.';
 
 		/* read config */
 		c = readconfig(file);
@@ -491,12 +470,13 @@ main(int argc, char *argv[])
 
 				fclose(templates[j].fp);
 				templates[j].fp = NULL;
+
+				free(basefile);
 			} else {
 				writepage(templates[j].fp, file, c, templates[j].blocks[BlockItem].data);
 			}
 		}
 		free(base);
-		free(basefile);
 		freevars(c->vars);
 		free(c);
 	}

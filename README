@@ -24,10 +24,6 @@ Directory structure for pages:
 - pages/file1.html
 - pages/file1.cfg
 
-The pages are traversed in reverse alphabetical order. This is to make sure
-the index and other templates are listed from the most recent to oldest
-(for example).
-
 
 Directory structure for templates:
 
