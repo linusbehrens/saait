@@ -1,3 +1,16 @@
+optimize readfile: don't copy data twice (memcpy).
+
+reduce memory usage.
+
+allow to override output filename (for no prefix number).
+
+writepage() improve error messages for filenames (error on line ...).
+	show template name and filename.
+
+cfgfile: spaces around = skip
+
+don't use strndup or wrap it.
+
 simplify date parsing.
 
 improve documentation

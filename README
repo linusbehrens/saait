@@ -8,7 +8,7 @@ Some parts are intentionally hardcoded, C knowledge is required.
 
 Dependencies:
 -------------
-- C compiler
+- C compiler (C99)
 - libc
 - requires non-standard field tm_gmtoff in struct tm.
 
@@ -16,7 +16,7 @@ Dependencies:
 Tested and works on:
 --------------------
 - OpenBSD
-- Windows (mingw)
+- Windows (mingw and cygwin)
 
 
 Directory structure for pages:
@@ -45,8 +45,8 @@ Cfg file and template syntax:
 -----------------------------
 
 Variables set:
-file (if not already set)	path to HTML content filename.
-filename			basename of content HTML file.
+htmlfile (if not already set)	path to input HTML content filename.
+filename (can be overwritten)	basename of output content HTML file.
 
 
 Variables:

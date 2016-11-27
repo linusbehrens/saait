@@ -4,49 +4,53 @@ static const char *templatedir = "templates";
 
 enum { BlockHeader = 0, BlockItem, BlockFooter, BlockLast };
 
-static struct {
+struct block {
+	char *name; /* filename */
+	char *data; /* content (set at runtime) */
+};
+
+struct template {
         char *name;
         /* blocks: header, item, footer */
-	struct {
-		char *name; /* filename */
-		char *data; /* content (set at runtime) */
-	} blocks[BlockLast];
+	struct block blocks[BlockLast];
         /* output FILE * (set at runtime) */
         FILE *fp;
-} templates[] = {
+};
+
+static struct template templates[] = {
 	{
 		.name = "atom.xml", .blocks = {
-			{ .name = "header.xml" },
-			{ .name = "item.xml" },
-			{ .name = "footer.xml" }
+			{ .name = "atom.xml/header.xml" },
+			{ .name = "atom.xml/item.xml" },
+			{ .name = "atom.xml/footer.xml" }
 		}
 	},
 	{
 		.name = "index.html", .blocks = {
-			{ .name = "header.html" },
-			{ .name = "item.html" },
-			{ .name = "footer.html" }
+			{ .name = "index.html/header.html" },
+			{ .name = "index.html/item.html" },
+			{ .name = "index.html/footer.html" }
 		}
 	},
 	{
 		.name = "page", .blocks = {
-			{ .name = "header.html" },
-			{ .name = "item.html" },
-			{ .name = "footer.html" }
+			{ .name = "page/header.html" },
+			{ .name = "page/item.html" },
+			{ .name = "page/footer.html" }
 		}
 	},
 	{
 		.name = "sitemap.xml", .blocks = {
-			{ .name = "header.xml" },
-			{ .name = "item.xml" },
-			{ .name = "footer.xml" }
+			{ .name = "sitemap.xml/header.xml" },
+			{ .name = "sitemap.xml/item.xml" },
+			{ .name = "sitemap.xml/footer.xml" }
 		}
 	},
 	{
 		.name = "urllist.txt", .blocks = {
-			{ .name = "header.txt" },
-			{ .name = "item.txt" },
-			{ .name = "footer.txt" }
+			{ .name = "urllist.txt/header.txt" },
+			{ .name = "urllist.txt/item.txt" },
+			{ .name = "urllist.txt/footer.txt" }
 		}
 	}
 };

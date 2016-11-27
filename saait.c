@@ -10,11 +10,6 @@
 #define STRP(s)    s,sizeof(s)-1
 #define LEN(s)     (sizeof(s)/sizeof(*s))
 
-#include "arg.h"
-char *argv0;
-
-#include "config.h"
-
 struct config {
 	struct variable *vars;
 };
@@ -25,6 +20,11 @@ struct variable {
 	/* linked-list */
 	struct variable *next;
 };
+
+#include "arg.h"
+char *argv0;
+
+#include "config.h"
 
 static struct config *global;
 
@@ -256,9 +256,12 @@ struct config *
 readconfig(const char *file)
 {
 	struct config *c;
+	char *data;
 
 	c = ecalloc(1, sizeof(*c));
-	c->vars = parsevars(readfile(file));
+	data = readfile(file);
+	c->vars = parsevars(data);
+	free(data);
 
 	return c;
 }
@@ -351,8 +354,11 @@ int
 main(int argc, char *argv[])
 {
 	struct config *c;
-	char *p, *base, *basefile, file[PATH_MAX], outputfile[PATH_MAX];
-	int i, j, r;
+	struct block *b;
+	struct variable *v;
+	char *base, *filename, *p;
+	char file[PATH_MAX], htmlfile[PATH_MAX], outputfile[PATH_MAX];
+	int i, j, k, r;
 
 #ifdef __OpenBSD__
 	if (pledge("stdio cpath rpath wpath", NULL) == -1) {
@@ -381,12 +387,13 @@ main(int argc, char *argv[])
 	/* load templates: all templates must be loaded correctly first. */
 	for (i = 0; i < LEN(templates); i++) {
 		for (j = 0; j < LEN(templates[i].blocks); j++) {
-			r = snprintf(file, sizeof(file), "%s/%s/%s", templatedir, templates[i].name, templates[i].blocks[j].name);
+			b = &templates[i].blocks[j];
+			r = snprintf(file, sizeof(file), "%s/%s", templatedir, b->name);
 			if (r < 0 || (size_t) r >= sizeof(file)) {
-				fprintf(stderr, "path truncated: '%s/%s/%s'\n", templatedir, templates[i].name, templates[i].blocks[j].name);
+				fprintf(stderr, "path truncated: '%s/%s'\n", templatedir, b->name);
 				exit(1);
 			}
-			templates[i].blocks[j].data = readfile(file);
+			b->data = readfile(file);
 		}
 	}
 
@@ -399,8 +406,9 @@ main(int argc, char *argv[])
 			fprintf(stderr, "path truncated: '%s/%s'\n", outputdir, templates[i].name);
 			exit(1);
 		}
-		if ((templates[i].fp = efopen(file, "wb")))
-			writepage(templates[i].fp, "", NULL, templates[i].blocks[BlockHeader].data);
+		templates[i].fp = efopen(file, "wb");
+		b = &templates[i].blocks[BlockHeader];
+		writepage(templates[i].fp, b->name, NULL, b->data);
 	}
 
 	/* pages */
@@ -414,49 +422,47 @@ main(int argc, char *argv[])
 		c = readconfig(argv[i]);
 
 		/* read file data */
-		r = snprintf(file, sizeof(file), "%s.html", base);
-		if (r < 0 || (size_t)r >= sizeof(file)) {
+		r = snprintf(htmlfile, sizeof(htmlfile), "%s.html", base);
+		if (r < 0 || (size_t)r >= sizeof(htmlfile)) {
 			fprintf(stderr, "path truncated: '%s.html'\n", base);
 			exit(1);
 		}
+		/* set htmlfile if not set */
+		if (!getvar(c->vars, "htmlfile"))
+			setvar(&c->vars, newvar("htmlfile", htmlfile));
 
-		/* set file if not set */
-		if (!getvar(c->vars, "file"))
-			setvar(&c->vars, newvar("file", file));
-
-		/* set HTML filename */
-		if ((p = strrchr(file, '/')))
-			setvar(&c->vars, newvar("filename", &file[p - file + 1]));
-		else
-			setvar(&c->vars, newvar("filename", file));
+		/* set HTML output filename (with part removed), allow to override it. */
+		if (!getvar(c->vars, "filename")) {
+			if ((p = strrchr(htmlfile, '/')))
+				setvar(&c->vars, newvar("filename", &htmlfile[p - htmlfile + 1]));
+			else
+				setvar(&c->vars, newvar("filename", htmlfile));
+		}
+		/* get output filename */
+		v = getvar(c->vars, "filename");
+		filename = v->value;
 
 		/* item block */
 		for (j = 0; j < LEN(templates); j++) {
 			/* TODO: page is a special case for now */
 			if (!strcmp(templates[j].name, "page")) {
-				if ((p = strrchr(base, '/')))
-					basefile = estrdup(&base[p - base + 1]);
-				else
-					basefile = estrdup(base);
-
 				/* output file */
-				r = snprintf(outputfile, sizeof(outputfile), "%s/%s.html", outputdir, basefile);
-				if (r < 0 || (size_t)r >= sizeof(file)) {
-					fprintf(stderr, "path truncated: '%s/%s.html'\n", outputdir, basefile);
+				r = snprintf(outputfile, sizeof(outputfile), "%s/%s", outputdir, filename);
+				if (r < 0 || (size_t)r >= sizeof(outputfile)) {
+					fprintf(stderr, "path truncated: '%s/%s'\n", outputdir, filename);
 					exit(1);
 				}
 
 				templates[j].fp = efopen(outputfile, "wb");
-				writepage(templates[j].fp, file, c, templates[j].blocks[BlockHeader].data);
-				writepage(templates[j].fp, file, c, templates[j].blocks[BlockItem].data);
-				writepage(templates[j].fp, file, c, templates[j].blocks[BlockFooter].data);
-
+				for (k = 0; k < LEN(templates[j].blocks); k++) {
+					b = &templates[j].blocks[k];
+					writepage(templates[j].fp, b->name, c, b->data);
+				}
 				fclose(templates[j].fp);
 				templates[j].fp = NULL;
-
-				free(basefile);
 			} else {
-				writepage(templates[j].fp, file, c, templates[j].blocks[BlockItem].data);
+				b = &templates[j].blocks[BlockItem];
+				writepage(templates[j].fp, b->name, c, b->data);
 			}
 		}
 		free(base);
@@ -467,7 +473,8 @@ main(int argc, char *argv[])
 	for (i = 0; i < LEN(templates); i++) {
 		if (!strcmp(templates[i].name, "page"))
 			continue;
-		writepage(templates[i].fp, "", NULL, templates[i].blocks[BlockFooter].data);
+		b = &templates[i].blocks[BlockFooter];
+		writepage(templates[i].fp, b->name, NULL, b->data);
 	}
 
 	return 0;
