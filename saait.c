@@ -44,10 +44,10 @@ xmlencode(const char *s, FILE *fp)
 	}
 }
 
-void *
+char *
 estrdup(const char *s)
 {
-	void *p;
+	char *p;
 
 	if (!(p = strdup(s))) {
 		fprintf(stderr, "strdup: %s\n", strerror(errno));
@@ -56,15 +56,24 @@ estrdup(const char *s)
 	return p;
 }
 
-void *
-estrndup(const char *s, size_t maxlen)
+/* for compatibility (non-POSIX 2008) strndup is implemented */
+char *
+estrndup(const char *s, size_t n)
 {
-	void *p;
+	char *p, *e;
+	size_t l;
 
-	if (!(p = strndup(s, maxlen))) {
+	/* strnlen */
+	e = memchr(s, 0, n);
+	l = e ? e - s : n;
+
+	if (!(p = malloc(l + 1))) {
 		fprintf(stderr, "strndup: %s\n", strerror(errno));
 		exit(1);
 	}
+	memcpy(p, s, l);
+	p[l] = '\0';
+
 	return p;
 }
 
