@@ -1,19 +1,11 @@
-optimize readfile: don't copy data twice (memcpy).
-
-reduce memory usage.
-
-allow to override output filename (for no prefix number).
-
-writepage() improve error messages for filenames (error on line ...).
+x optimize readfile: don't copy data twice (memcpy).
+x reduce memory usage.
+x allow to override output filename (for no prefix number).
+- writepage() improve error messages for filenames (error on line ...).
 	show template name and filename.
-
-cfgfile: spaces around = skip
-
-don't use strndup or wrap it.
-
-simplify date parsing.
-
-improve documentation
+- cfgfile: spaces around = skip
+x don't use strndup or wrap it.
+- improve documentation
 
 make template structure:
 
@@ -21,16 +13,13 @@ make template structure:
 	templates/name/item.ext
 	templates/name/footer.ext
 
-
 add able to check unused variables (-w option?).
 	add used counter to variable struct.
-
 
 must work on: Linux, OpenBSD, MingW (Windows).
 	glibc
 	musl
 	OpenBSD libc
-
 
 - show line number in error
 	improve

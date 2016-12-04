@@ -106,24 +106,24 @@ char *
 readfile(const char *file)
 {
 	FILE *fp;
-	char buf[BUFSIZ], *s = NULL;
+	char *buf = NULL;
 	size_t n, len = 0, size = 0;
 
 	fp = efopen(file, "rb");
-	s = ecalloc(1, size + 1);
+	buf = ecalloc(1, size + 1); /* always allocate an empty buffer */
 	while (!feof(fp)) {
-		if (!(n = fread(buf, 1, sizeof(buf), fp)))
-			break;
-		if (len + n > size) {
-			size = size ? size * 2 : sizeof(buf); /* greedy allocation */
-			if (!(s = realloc(s, size + 1))) {
+		if (len + BUFSIZ + 1 > size) {
+			/* non-greedy allocation (common case is small textfiles) */
+			size += BUFSIZ;
+			if (!(buf = realloc(buf, size + 1))) {
 				fprintf(stderr, "realloc: %s\n", strerror(errno));
 				exit(1);
 			}
 		}
-		memcpy(&s[len], buf, n);
+		if (!(n = fread(&buf[len], 1, BUFSIZ, fp)))
+			break;
 		len += n;
-		s[len] = '\0';
+		buf[len] = '\0';
 	}
 	if (ferror(fp)) {
 		fprintf(stderr, "fread: file: %s %s\n", file, strerror(errno));
@@ -131,7 +131,7 @@ readfile(const char *file)
 	}
 	fclose(fp);
 
-	return s;
+	return buf;
 }
 
 struct variable *
