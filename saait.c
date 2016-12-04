@@ -336,9 +336,11 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 		value = v->value;
 
 		if (op == '%') {
-			value = readfile(value);
-			fputs(value, fp);
-			free(value);
+			if (value[0]) {
+				value = readfile(value);
+				fputs(value, fp);
+				free(value);
+			}
 			for (e = s; *e && *e != '}'; e++)
 				;
 			s = e;
