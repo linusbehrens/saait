@@ -18,6 +18,14 @@ struct template {
 };
 
 static struct template templates[] = {
+	/* special: will be applied per page */
+	{
+		.name = "page", .blocks = {
+			{ .name = "page/header.html" },
+			{ .name = "page/item.html" },
+			{ .name = "page/footer.html" }
+		}
+	},
 	{
 		.name = "atom.xml", .blocks = {
 			{ .name = "atom.xml/header.xml" },
@@ -30,13 +38,6 @@ static struct template templates[] = {
 			{ .name = "index.html/header.html" },
 			{ .name = "index.html/item.html" },
 			{ .name = "index.html/footer.html" }
-		}
-	},
-	{
-		.name = "page", .blocks = {
-			{ .name = "page/header.html" },
-			{ .name = "page/item.html" },
-			{ .name = "page/footer.html" }
 		}
 	},
 	{

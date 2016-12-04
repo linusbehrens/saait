@@ -6,8 +6,6 @@
 #include <string.h>
 #include <unistd.h>
 
-/* string and byte-length */
-#define STRP(s)    s,sizeof(s)-1
 #define LEN(s)     (sizeof(s)/sizeof(*s))
 
 struct config {
