@@ -1,9 +1,9 @@
+x cfgfile: spaces around = skip
 x optimize readfile: don't copy data twice (memcpy).
 x reduce memory usage.
 x allow to override output filename (for no prefix number).
 - writepage() improve error messages for filenames (error on line ...).
 	show template name and filename.
-- cfgfile: spaces around = skip
 x don't use strndup or wrap it.
 - improve documentation
 

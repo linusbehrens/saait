@@ -231,25 +231,21 @@ parsevars(const char *s)
 			continue;
 		}
 
-		keystart = keyend = s;
-		valuestart = valueend = NULL;
+		keystart = s;
+		s = &s[strcspn(s, "=\n")];
+		if (*s != '=') {
+			s++;
+			continue;
+		}
+		for (keyend = s; keyend > keystart && isspace(keyend[-1]); keyend--)
+			;
+		for (s++; *s && *s != '\n' && isspace(*s); s++)
+			;
+		valuestart = s;
+		valueend = &s[strcspn(s, "\n")];
 
-		/* variable: key=value */
-		for (; *s && *s != '\n'; s++) {
-			if (*s == '=') {
-				keyend = s;
-				valuestart = ++s;
-				break;
-			}
-		}
-		for (; *s; s++) {
-			if (*s == '\n') {
-				valueend = s++;
-				break;
-			}
-		}
 		/* no variable: skip */
-		if (!*keystart || !valuestart || !valueend)
+		if (keystart == keyend)
 			continue;
 
 		v = ecalloc(1, sizeof(*v));
