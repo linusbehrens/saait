@@ -218,33 +218,32 @@ parsevars(const char *s)
 	const char *keystart, *keyend, *valuestart, *valueend;
 
 	for (; *s; ) {
-		/* comment */
+		/* comment start with #, skip to newline */
 		if (*s == '#') {
-			for (; *s; s++) {
-				if (*s == '\n') {
-					s++;
-					break;
-				}
-			}
+			s = &s[strcspn(s + 1, "\n")];
+			continue;
+		}
+		if (*s == '\r' || *s == '\n') {
+			s++;
 			continue;
 		}
 
 		keystart = s;
-		s = &s[strcspn(s, "=\n")];
+		s = &s[strcspn(s, "=\r\n")];
 		if (*s != '=') {
 			s++;
 			continue;
 		}
-		for (keyend = s; keyend > keystart && isspace(keyend[-1]); keyend--)
+		for (keyend = s; keyend > keystart && (keyend[-1] == ' ' || keyend[-1] == '\t'); keyend--)
 			;
-		for (s++; *s && *s != '\n' && isspace(*s); s++)
-			;
-		valuestart = s;
-		valueend = &s[strcspn(s, "\n")];
-
-		/* no variable: skip */
+		/* no variable name: skip */
 		if (keystart == keyend)
 			continue;
+
+		for (s++; *s && (*s == ' ' || *s == '\t'); s++)
+			;
+		valuestart = s;
+		valueend = &s[strcspn(s, "\r\n")];
 
 		v = ecalloc(1, sizeof(*v));
 		v->key = estrndup(keystart, keyend - keystart);

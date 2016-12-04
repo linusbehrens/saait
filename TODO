@@ -1,3 +1,4 @@
+x allow \r\n line endings in .cfg files.
 x cfgfile: spaces around = skip
 x optimize readfile: don't copy data twice (memcpy).
 x reduce memory usage.
