@@ -8,14 +8,8 @@
 
 #define LEN(s)     (sizeof(s)/sizeof(*s))
 
-struct config {
-	struct variable *vars;
-};
-
 struct variable {
-	char *key;
-	char *value;
-	/* linked-list */
+	char *key, *value;
 	struct variable *next;
 };
 
@@ -24,7 +18,7 @@ char *argv0;
 
 #include "config.h"
 
-static struct config *global;
+static struct variable *global;
 
 /* Escape characters below as HTML 2.0 / XML 1.0. */
 void
@@ -51,27 +45,6 @@ estrdup(const char *s)
 		fprintf(stderr, "strdup: %s\n", strerror(errno));
 		exit(1);
 	}
-	return p;
-}
-
-/* for compatibility (non-POSIX 2008) strndup is implemented */
-char *
-estrndup(const char *s, size_t n)
-{
-	char *p, *e;
-	size_t l;
-
-	/* strnlen */
-	e = memchr(s, 0, n);
-	l = e ? e - s : n;
-
-	if (!(p = malloc(l + 1))) {
-		fprintf(stderr, "strndup: %s\n", strerror(errno));
-		exit(1);
-	}
-	memcpy(p, s, l);
-	p[l] = '\0';
-
 	return p;
 }
 
@@ -112,7 +85,7 @@ readfile(const char *file)
 	while (!feof(fp)) {
 		if (len + BUFSIZ + 1 > size) {
 			/* non-greedy allocation (common case is small textfiles) */
-			size += BUFSIZ;
+			size += (BUFSIZ * 10);
 			if (!(buf = realloc(buf, size + 1))) {
 				fprintf(stderr, "realloc: %s\n", strerror(errno));
 				exit(1);
@@ -146,7 +119,7 @@ newvar(const char *key, const char *value)
 
 /* uses var->key as key */
 void
-setvar(struct variable **vars, struct variable *var)
+setvar(struct variable **vars, struct variable *var, int override)
 {
 	struct variable *v;
 
@@ -159,6 +132,8 @@ setvar(struct variable **vars, struct variable *var)
 	/* search: set or append */
 	for (v = *vars; v; v = v->next) {
 		if (!strcmp(var->key, v->key)) {
+			if (!override)
+				return;
 			free(v->key);
 			free(v->value);
 			v->key = var->key;
@@ -184,17 +159,6 @@ getvar(struct variable *vars, char *key)
 		if (!strcmp(key, v->key))
 			return v;
 	return NULL;
-}
-
-char *
-getvardefault(struct variable *vars, char *key, char *def)
-{
-	struct variable *v;
-	char *ret;
-
-	if (!(v = getvar(vars, key)))
-		ret = def;
-	return v->value;
 }
 
 void
@@ -246,30 +210,31 @@ parsevars(const char *s)
 		valueend = &s[strcspn(s, "\r\n")];
 
 		v = ecalloc(1, sizeof(*v));
-		v->key = estrndup(keystart, keyend - keystart);
-		v->value = estrndup(valuestart, valueend - valuestart);
+		v->key = ecalloc(1, keyend - keystart + 1);
+		memcpy(v->key, keystart, keyend - keystart);
+		v->value = ecalloc(1, valueend - valuestart + 1);
+		memcpy(v->value, valuestart, valueend - valuestart);
 
-		setvar(&vars, v);
+		setvar(&vars, v, 1);
 	}
 	return vars;
 }
 
-struct config *
+struct variable *
 readconfig(const char *file)
 {
-	struct config *c;
+	struct variable *c;
 	char *data;
 
-	c = ecalloc(1, sizeof(*c));
 	data = readfile(file);
-	c->vars = parsevars(data);
+	c = parsevars(data);
 	free(data);
 
 	return c;
 }
 
 void
-writepage(FILE *fp, const char *filename, struct config *c, char *s)
+writepage(FILE *fp, const char *filename, struct variable *c, char *s)
 {
 	struct variable *var, *v;
 	char *key, *e, *value;
@@ -307,14 +272,14 @@ writepage(FILE *fp, const char *filename, struct config *c, char *s)
 
 		/* page config variables */
 		v = NULL;
-		for (var = c ? c->vars: NULL; var && !v; var = var->next) {
+		for (var = c; var && !v; var = var->next) {
 			if (keylen == strlen(var->key) && !strncmp(var->key, key, keylen)) {
 				v = var;
 				break;
 			}
 		}
 		/* global config variables */
-		for (var = global ? global->vars : NULL; var && !v; var = var->next) {
+		for (var = global; var && !v; var = var->next) {
 			if (keylen == strlen(var->key) && !strncmp(var->key, key, keylen)) {
 				v = var;
 				break;
@@ -358,11 +323,9 @@ usage(void)
 int
 main(int argc, char *argv[])
 {
-	struct config *c;
 	struct block *b;
-	struct variable *v;
-	char *base, *filename, *p;
-	char file[PATH_MAX], htmlfile[PATH_MAX], outputfile[PATH_MAX];
+	struct variable *c, *v;
+	char file[PATH_MAX], htmlfile[PATH_MAX], outputfile[PATH_MAX], *p;
 	int i, j, k, r;
 
 #ifdef __OpenBSD__
@@ -418,43 +381,36 @@ main(int argc, char *argv[])
 
 	/* pages */
 	for (i = 1; i < argc; i++) {
-		if ((p = strrchr(argv[i], '.')))
-			base = estrndup(argv[i], p - argv[i]);
-		else
-			base = estrdup(argv[i]);
-
-		/* read config */
 		c = readconfig(argv[i]);
 
-		/* read file data */
-		r = snprintf(htmlfile, sizeof(htmlfile), "%s.html", base);
+		if ((p = strrchr(argv[i], '.')))
+			r = snprintf(htmlfile, sizeof(htmlfile), "%.*s.html", (int)(p - argv[i]), argv[i]);
+		else
+			r = snprintf(htmlfile, sizeof(htmlfile), "%s.html", argv[i]);
 		if (r < 0 || (size_t)r >= sizeof(htmlfile)) {
-			fprintf(stderr, "path truncated: '%s.html'\n", base);
+			fprintf(stderr, "path truncated for file: '%s'\n", argv[i]);
 			exit(1);
 		}
 		/* set htmlfile if not set */
-		if (!getvar(c->vars, "htmlfile"))
-			setvar(&c->vars, newvar("htmlfile", htmlfile));
+		setvar(&c, newvar("htmlfile", htmlfile), 0);
 
 		/* set HTML output filename (with part removed), allow to override it. */
-		if (!getvar(c->vars, "filename")) {
-			if ((p = strrchr(htmlfile, '/')))
-				setvar(&c->vars, newvar("filename", &htmlfile[p - htmlfile + 1]));
-			else
-				setvar(&c->vars, newvar("filename", htmlfile));
-		}
+		if ((p = strrchr(htmlfile, '/')))
+			setvar(&c, newvar("filename", &htmlfile[p - htmlfile + 1]), 0);
+		else
+			setvar(&c, newvar("filename", htmlfile), 0);
+
 		/* get output filename */
-		v = getvar(c->vars, "filename");
-		filename = v->value;
+		v = getvar(c, "filename");
 
 		/* item block */
 		for (j = 0; j < LEN(templates); j++) {
 			/* TODO: page is a special case for now */
 			if (!strcmp(templates[j].name, "page")) {
 				/* output file */
-				r = snprintf(outputfile, sizeof(outputfile), "%s/%s", outputdir, filename);
+				r = snprintf(outputfile, sizeof(outputfile), "%s/%s", outputdir, v->value);
 				if (r < 0 || (size_t)r >= sizeof(outputfile)) {
-					fprintf(stderr, "path truncated: '%s/%s'\n", outputdir, filename);
+					fprintf(stderr, "path truncated: '%s/%s'\n", outputdir, v->value);
 					exit(1);
 				}
 
@@ -470,9 +426,7 @@ main(int argc, char *argv[])
 				writepage(templates[j].fp, b->name, c, b->data);
 			}
 		}
-		free(base);
-		freevars(c->vars);
-		free(c);
+		freevars(c);
 	}
 
 	for (i = 0; i < LEN(templates); i++) {
