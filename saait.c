@@ -138,6 +138,8 @@ setvar(struct variable **vars, struct variable *var, int override)
 			var->next = v->next;
 			if (p)
 				p->next = var;
+			else
+				*vars = var;
 			free(v->key);
 			free(v->value);
 			free(v);
