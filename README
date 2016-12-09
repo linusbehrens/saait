@@ -16,6 +16,7 @@ Dependencies:
 Tested and works on:
 --------------------
 - OpenBSD
+- Linux (glibc)
 - Windows (mingw and cygwin)
 
 

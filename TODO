@@ -1,11 +1,5 @@
-x allow \r\n line endings in .cfg files.
-x cfgfile: spaces around = skip
-x optimize readfile: don't copy data twice (memcpy).
-x reduce memory usage.
-x allow to override output filename (for no prefix number).
 - writepage() improve error messages for filenames (error on line ...).
 	show template name and filename.
-x don't use strndup or wrap it.
 - improve documentation
 
 make template structure:
@@ -25,4 +19,3 @@ must work on: Linux, OpenBSD, MingW (Windows).
 - show line number in error
 	improve
 - about 500 LOC
-x pledge
