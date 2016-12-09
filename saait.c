@@ -328,16 +328,8 @@ main(int argc, char *argv[])
 {
 	struct block *b;
 	struct variable *c, *v;
-	char file[PATH_MAX], htmlfile[PATH_MAX], outputfile[PATH_MAX], *p;
+	char file[PATH_MAX + 1], htmlfile[PATH_MAX + 1], outputfile[PATH_MAX + 1], *p;
 	int i, j, k, r;
-
-
-	char *data = readfile("pages/001-gothic-1-guide.cfg");
-	struct variable *test = parsevars(data);
-	free(data);
-	freevars(test);
-
-	return 0;
 
 #ifdef __OpenBSD__
 	if (pledge("stdio cpath rpath wpath", NULL) == -1) {
