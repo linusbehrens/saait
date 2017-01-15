@@ -385,7 +385,7 @@ main(int argc, char *argv[])
 	}
 
 	/* pages */
-	for (i = 1; i < argc; i++) {
+	for (i = 0; i < argc; i++) {
 		c = readconfig(argv[i]);
 
 		if ((p = strrchr(argv[i], '.')))
