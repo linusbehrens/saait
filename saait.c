@@ -77,7 +77,7 @@ char *
 readfile(const char *file)
 {
 	FILE *fp;
-	char *buf = NULL;
+	char *buf;
 	size_t n, len = 0, size = 0;
 
 	fp = efopen(file, "rb");
