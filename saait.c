@@ -425,6 +425,9 @@ main(int argc, char *argv[])
 				}
 				fclose(templates[j].fp);
 			} else {
+				v = getvar(c, "index");
+				if (v && v->value[0] == '0')
+					continue;
 				b = &templates[j].blocks[BlockItem];
 				writepage(templates[j].fp, b->name, c, b->data);
 			}
