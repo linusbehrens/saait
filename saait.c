@@ -20,6 +20,10 @@ char *argv0;
 
 static struct variable *global;
 
+#ifndef USE_PLEDGE
+#define pledge(p1,p2) 0
+#endif
+
 /* Escape characters below as HTML 2.0 / XML 1.0. */
 void
 xmlencode(const char *s, FILE *fp)
@@ -333,12 +337,10 @@ main(int argc, char *argv[])
 	char file[PATH_MAX + 1], htmlfile[PATH_MAX + 1], outputfile[PATH_MAX + 1], *p;
 	int i, j, k, r;
 
-#ifdef __OpenBSD__
 	if (pledge("stdio cpath rpath wpath", NULL) == -1) {
 		fprintf(stderr, "pledge: %s\n", strerror(errno));
 		return 1;
 	}
-#endif
 
 	ARGBEGIN {
 	case 'c':
