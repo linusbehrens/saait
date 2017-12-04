@@ -12,8 +12,7 @@ MAN1 = \
 	saait.1
 DOC = \
 	LICENSE\
-	README\
-	TODO
+	README
 
 OBJ = ${SRC:.c=.o}
 
