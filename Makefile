@@ -4,6 +4,8 @@ NAME = saait
 VERSION = 0.1
 SRC = \
 	saait.c
+HDR = \
+	arg.h
 BIN = \
 	saait
 MAN1 = \
