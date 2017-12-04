@@ -8,9 +8,8 @@ Some parts are intentionally hardcoded, C knowledge is required.
 
 Dependencies:
 -------------
-- C compiler (C99)
+- C compiler (C99), tested on gcc, clang, tcc.
 - libc
-- requires non-standard field tm_gmtoff in struct tm.
 
 
 Tested and works on:
