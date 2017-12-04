@@ -247,10 +247,10 @@ readconfig(const char *file)
 void
 writepage(FILE *fp, const char *filename, struct variable *c, char *s)
 {
-	struct variable *var, *v;
-	char *key, *e, *value;
+	struct variable *v;
+	char *key;
 	size_t keylen, line = 0;
-	int op;
+	int op, tmpc;
 
 	for (; *s; s++) {
 		op = *s;
@@ -280,34 +280,26 @@ writepage(FILE *fp, const char *filename, struct variable *c, char *s)
 		for (; keylen && isspace(key[keylen - 1]); )
 			keylen--;
 
-		/* page config variables */
-		v = NULL;
-		for (var = c; var && !v; var = var->next) {
-			if (keylen == strlen(var->key) && !strncmp(var->key, key, keylen)) {
-				v = var;
-				break;
-			}
-		}
-		/* global config variables */
-		for (var = global; var && !v; var = var->next) {
-			if (keylen == strlen(var->key) && !strncmp(var->key, key, keylen)) {
-				v = var;
-				break;
-			}
-		}
+		/* temporary NUL terminate */
+		tmpc = key[keylen];
+		key[keylen] = '\0';
+
+		if (!c || !(v = getvar(c, key)))
+			v = getvar(global, key);
+		key[keylen] = tmpc; /* restore NUL terminator to original */
+
 		if (!v) {
-			fprintf(stderr, "%s: unknown variable: '%.*s' on line %zu\n",
-				filename, (int)keylen, key, line + 1);
+			fprintf(stderr, "%s:%zu: unknown variable: '%.*s'\n",
+			        filename, line + 1, (int)keylen, key);
 			exit(1);
 		}
-		value = v->value;
 
 		switch (op) {
 		case '$':
-			xmlencode(value, fp);
+			xmlencode(v->value, fp);
 			break;
 		case '#':
-			fputs(value, fp);
+			fputs(v->value, fp);
 			break;
 		}
 	}
