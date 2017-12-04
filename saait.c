@@ -4,7 +4,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef USE_PLEDGE
 #include <unistd.h>
+#endif
 
 #define LEN(s)     (sizeof(s)/sizeof(*s))
 
