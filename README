@@ -52,7 +52,6 @@ filename (can be overwritten)	basename of output content HTML file.
 Variables:
 ${}    escaped HTML/XML string.
 #{}    literal string.
-%{}    insert contents of file of variable value.
 
 
 Usage:

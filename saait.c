@@ -253,7 +253,6 @@ writepage(FILE *fp, const char *filename, struct variable *c, char *s)
 	for (; *s; s++) {
 		op = *s;
 		switch (*s) {
-		case '%': /* insert contents of filename set in variable */
 		case '#': /* insert value non-escaped */
 		case '$': /* insert value escaped */
 			if (*(s + 1) == '{') {
@@ -302,16 +301,6 @@ writepage(FILE *fp, const char *filename, struct variable *c, char *s)
 		value = v->value;
 
 		switch (op) {
-		case '%':
-			if (value[0]) {
-				value = readfile(value);
-				fputs(value, fp);
-				free(value);
-			}
-			for (e = s; *e && *e != '}'; e++)
-				;
-			s = e;
-			break;
 		case '$':
 			xmlencode(value, fp);
 			break;
