@@ -27,9 +27,9 @@ Directory structure for pages:
 
 Directory structure for templates:
 
-- templates/<templatename>_item.ext
-- templates/<templatename>_header.ext
-- templates/<templatename>_footer.ext
+- templates/<templatename>/item.ext
+- templates/<templatename>/header.ext
+- templates/<templatename>/footer.ext
 
 The files are saved as output/<templatename>.ext
 
@@ -83,3 +83,9 @@ this is a basic example:
 this is an example for how it's used in practice and for many pages:
 
   $ saait -o /path/to/www /path/to/*.cfg
+
+or:
+
+  $ saait `ls -1r pages/*.cfg`
+  $ cp style.css print.css output/
+  $ rsync -av output/ user@somehost:/var/www/htdocs/
