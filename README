@@ -45,13 +45,18 @@ Cfg file and template syntax:
 -----------------------------
 
 Special variables set:
-htmlfile (if not already set)	path to input HTML content filename.
-filename (can be overwritten)	basename of output content HTML file.
+htmlfile (if not already set)    path to input HTML content filename.
+filename (can be overwritten)    basename of output content HTML file.
 
+Special variables used:
+index    if set to 0 then don't list this page as an item for the
+         templates except for the "page" template. This can be used to hide
+         a page from the index.html and Atom feed.
 
 Variables:
 ${}    escaped HTML/XML string.
 #{}    literal string.
+%{}    insert contents of file of variable value.
 
 
 Usage:
