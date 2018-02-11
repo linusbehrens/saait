@@ -8,6 +8,8 @@
 #include <unistd.h>
 #endif
 
+/* This is the blocksize of my disk, use atleast an equal or higher value and
+  a multiple of 2 for better performance ((struct stat).st_blksize). */
 #define READ_BUF_SIZ 16384
 #define LEN(s)     (sizeof(s)/sizeof(*s))
 
@@ -348,7 +350,8 @@ writepage(FILE *fp, const char *filename, struct variable *c, char *s)
 void
 usage(void)
 {
-	fprintf(stderr, "%s [-c config] [-o outputdir] [-t templatedir] pages...\n", argv0);
+	fprintf(stderr, "%s [-c config] [-o outputdir] [-t templatedir] "
+	                "pages...\n", argv0);
 	exit(1);
 }
 
@@ -357,7 +360,8 @@ main(int argc, char *argv[])
 {
 	struct block *b;
 	struct variable *c, *v;
-	char file[PATH_MAX + 1], htmlfile[PATH_MAX + 1], outputfile[PATH_MAX + 1], *p;
+	char file[PATH_MAX + 1], htmlfile[PATH_MAX + 1];
+	char outputfile[PATH_MAX + 1], *p;
 	size_t i, j, k;
 	int r;
 
