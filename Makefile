@@ -1,7 +1,7 @@
 include config.mk
 
 NAME = saait
-VERSION = 0.1
+VERSION = 0.2
 SRC = \
 	saait.c
 HDR = \
