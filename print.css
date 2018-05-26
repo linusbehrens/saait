@@ -7,7 +7,7 @@ a:visited {
 .hidden {
 	display: none;
 }
-table {
+table, img {
 	border: 0;
 }
 table tr td {
