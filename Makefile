@@ -5,7 +5,8 @@ VERSION = 0.2
 SRC = \
 	saait.c
 HDR = \
-	arg.h
+	arg.h\
+	config.h
 BIN = \
 	saait
 MAN1 = \
