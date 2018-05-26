@@ -29,7 +29,10 @@ dist:
 	mkdir -p ${NAME}-${VERSION}
 	cp -f ${MAN1} ${HDR} ${SRC} ${DOC} \
 		Makefile config.mk \
+		config.cfg print.css style.css \
 		${NAME}-${VERSION}
+	# pages and templates examples.
+	cp -rf pages templates ${NAME}-${VERSION}
 	# make tarball
 	tar -cf - ${NAME}-${VERSION} | \
 		gzip -c > ${NAME}-${VERSION}.tar.gz
@@ -52,9 +55,12 @@ install: all
 	mkdir -p ${DESTDIR}${PREFIX}/share/${NAME}
 	cp -f \
 		README\
+		print.css\
 		style.css\
 		config.cfg\
 		${DESTDIR}${PREFIX}/share/${NAME}
+	# pages and templates examples.
+	cp -rf pages templates ${DESTDIR}${PREFIX}/share/${NAME}
 	# installing manual pages.
 	mkdir -p ${DESTDIR}${MANPREFIX}/man1
 	cp -f ${MAN1} ${DESTDIR}${MANPREFIX}/man1
@@ -66,8 +72,12 @@ uninstall:
 	# removing example files.
 	rm -f \
 		${DESTDIR}${PREFIX}/share/${NAME}/README\
+		${DESTDIR}${PREFIX}/share/${NAME}/print.css\
 		${DESTDIR}${PREFIX}/share/${NAME}/style.css\
 		${DESTDIR}${PREFIX}/share/${NAME}/config.cfg
+	# pages and templates examples.
+	rm -rf ${DESTDIR}${PREFIX}/share/${NAME}/templates \
+		${DESTDIR}${PREFIX}/share/${NAME}/pages
 	-rmdir ${DESTDIR}${PREFIX}/share/${NAME}
 	# removing manual pages.
 	for m in ${MAN1}; do rm -f ${DESTDIR}${MANPREFIX}/man1/$$m; done
