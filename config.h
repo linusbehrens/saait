@@ -10,11 +10,11 @@ struct block {
 };
 
 struct template {
-        char *name;
-        /* blocks: header, item, footer */
+	char *name;
+	/* blocks: header, item, footer */
 	struct block blocks[BlockLast];
-        /* output FILE * (set at runtime) */
-        FILE *fp;
+	/* output FILE * (set at runtime) */
+	FILE *fp;
 };
 
 static struct template templates[] = {
