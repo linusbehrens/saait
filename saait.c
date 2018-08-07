@@ -218,40 +218,53 @@ freevars(struct variable *vars)
 }
 
 struct variable *
-parsevars(const char *s)
+parsevars(const char *file, const char *s)
 {
 	struct variable *vars = NULL, *v;
 	const char *keystart, *keyend, *valuestart, *valueend;
+	size_t line = 0;
 
 	for (; *s; ) {
-		/* comment start with #, skip to newline */
-		if (*s == '#') {
-			s = &s[strcspn(s + 1, "\n")];
-			continue;
-		}
 		if (*s == '\r' || *s == '\n') {
+			line += (*s == '\n');
 			s++;
 			continue;
 		}
+
+		/* comment start with #, skip to newline */
+		if (*s == '#') {
+			s++;
+			s = &s[strcspn(s, "\n")];
+			continue;
+		}
+
+		/* trim whitespace before key */
+		s = &s[strspn(s, " \t")];
 
 		keystart = s;
 		s = &s[strcspn(s, "=\r\n")];
 		if (*s != '=') {
-			s++;
-			continue;
+			fprintf(stderr, "%s:%zu: error: no variable\n",
+			        file, line + 1);
+			exit(1);
 		}
-		for (keyend = s; keyend > keystart &&
+
+		/* trim whitespace at end of key: but whitespace in names are
+		   allowed */
+		for (keyend = s++; keyend > keystart &&
 		                 (keyend[-1] == ' ' || keyend[-1] == '\t');
 		     keyend--)
 			;
 		/* no variable name: skip */
-		if (keystart == keyend)
-			continue;
+		if (keystart == keyend) {
+			fprintf(stderr, "%s:%zu: error: invalid variable\n",
+			        file, line + 1);
+			exit(1);
+		}
 
-		for (s++; *s && (*s == ' ' || *s == '\t'); s++)
-			;
 		valuestart = s;
-		valueend = &s[strcspn(s, "\r\n")];
+		s = &s[strcspn(s, "\r\n")];
+		valueend = s;
 
 		v = ecalloc(1, sizeof(*v));
 		v->key = ecalloc(1, keyend - keystart + 1);
@@ -271,14 +284,14 @@ readconfig(const char *file)
 	char *data;
 
 	data = readfile(file);
-	c = parsevars(data);
+	c = parsevars(file, data);
 	free(data);
 
 	return c;
 }
 
 void
-writepage(FILE *fp, const char *filename, struct variable *c, char *s)
+writepage(FILE *fp, const char *file, struct variable *c, char *s)
 {
 	FILE *fpin;
 	struct variable *v;
@@ -325,7 +338,7 @@ writepage(FILE *fp, const char *filename, struct variable *c, char *s)
 
 		if (!v) {
 			fprintf(stderr, "%s:%zu: error: undefined variable: '%.*s'\n",
-			        filename, line + 1, (int)keylen, key);
+			        file, line + 1, (int)keylen, key);
 			exit(1);
 		}
 
@@ -334,7 +347,7 @@ writepage(FILE *fp, const char *filename, struct variable *c, char *s)
 			if (!v->value[0])
 				break;
 			fpin = efopen(v->value, "rb");
-			catfile(fpin, v->value, fp, filename);
+			catfile(fpin, v->value, fp, file);
 			fclose(fpin);
 			break;
 		case '$':
