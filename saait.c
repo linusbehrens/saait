@@ -319,13 +319,13 @@ writepage(FILE *fp, const char *file, struct variable *c, char *s)
 		}
 
 		/* variable case */
-		for (; *s && isspace(*s); s++)
+		for (; *s && isspace((unsigned char)*s); s++)
 			;
 		key = s;
 		for (keylen = 0; *s && *s != '}'; s++)
 			keylen++;
 		/* trim right whitespace */
-		for (; keylen && isspace(key[keylen - 1]); )
+		for (; keylen && isspace((unsigned char)key[keylen - 1]); )
 			keylen--;
 
 		/* temporary NUL terminate */
