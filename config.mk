@@ -7,9 +7,6 @@ MANPREFIX = ${PREFIX}/man
 # compiler and linker
 #CC = cc
 
-GITINC = /usr/local/include
-GITLIB = /usr/local/lib
-
 # includes and libs
 INCS =
 LIBS =
@@ -27,6 +24,3 @@ LDFLAGS = -s ${LIBS}
 #LDFLAGS = -static -s ${LIBS}
 
 CPPFLAGS = -D_DEFAULT_SOURCE ${INCS}
-
-# OpenBSD 5.9+: use pledge(2)
-#CPPFLAGS = -D_DEFAULT_SOURCE -DUSE_PLEDGE ${INCS}

@@ -4,8 +4,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef USE_PLEDGE
+
+/* OpenBSD pledge(2) */
+#ifdef __OpenBSD__
 #include <unistd.h>
+#else
+#define pledge(p1,p2) 0
 #endif
 
 /* This is the blocksize of my disk, use atleast an equal or higher value and
@@ -24,10 +28,6 @@ char *argv0;
 #include "config.h"
 
 static struct variable *global;
-
-#ifndef USE_PLEDGE
-#define pledge(p1,p2) 0
-#endif
 
 /* Escape characters below as HTML 2.0 / XML 1.0. */
 void
