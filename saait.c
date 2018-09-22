@@ -302,9 +302,9 @@ writepage(FILE *fp, const char *file, struct variable *c, char *s)
 	for (; *s; s++) {
 		op = *s;
 		switch (*s) {
-		case '%': /* insert contents of filename set in variable */
 		case '#': /* insert value non-escaped */
 		case '$': /* insert value escaped */
+		case '%': /* insert contents of filename set in variable */
 			if (*(s + 1) == '{') {
 				s += 2;
 				break;
@@ -343,18 +343,18 @@ writepage(FILE *fp, const char *file, struct variable *c, char *s)
 		}
 
 		switch (op) {
+		case '#':
+			fputs(v->value, fp);
+			break;
+		case '$':
+			xmlencode(v->value, fp);
+			break;
 		case '%':
 			if (!v->value[0])
 				break;
 			fpin = efopen(v->value, "rb");
 			catfile(fpin, v->value, fp, file);
 			fclose(fpin);
-			break;
-		case '$':
-			xmlencode(v->value, fp);
-			break;
-		case '#':
-			fputs(v->value, fp);
 			break;
 		}
 	}
