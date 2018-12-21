@@ -53,5 +53,12 @@ static struct template templates[] = {
 			{ .name = "urllist.txt/item.txt" },
 			{ .name = "urllist.txt/footer.txt" }
 		}
+	},
+	{
+		.name = "twtxt.txt", .blocks = {
+			{ .name = "twtxt.txt/header.txt" },
+			{ .name = "twtxt.txt/item.txt" },
+			{ .name = "twtxt.txt/footer.txt" }
+		}
 	}
 };
