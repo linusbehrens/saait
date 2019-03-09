@@ -1,3 +1,6 @@
+<header>
 	<h1><a href="">${title}</a></h1>
-	<p><strong>Last modification on </strong> ${updated}</p>
-	%{htmlfile}
+	<p><strong>Last modification on </strong> <time datetime="${updated}">${updated}</time></p>
+</header>
+
+%{htmlfile}

@@ -9,13 +9,17 @@ body {
 	padding: 0;
 	text-align: center;
 }
+/* HTML5 semantic tags: some (older) browsers display this inline by default */
+article, figcaption, figure, header, main, nav {
+	display: block;
+}
 table, img {
 	border: 0;
 }
 hr {
 	border: 0;
-	border-bottom: 1px solid #aaa;
-	height: 1px;
+	border-bottom: 3px solid #aaa;
+	height: 3px;
 }
 h1 {
 	font-size: 160%;

@@ -10,30 +10,30 @@
 	<title>${title} - ${sitetitle}</title>
 	<link rel="stylesheet" href="style.css" type="text/css" media="screen" />
 	<link rel="stylesheet" href="print.css" type="text/css" media="print" />
-	<link rel="alternate" type="application/atom+xml" title="${sitetitle} Atom Feed" href="atom.xml" />
-	<link rel="icon" type="image/png" href="/favicon.png" />
+	<link rel="alternate" href="atom.xml" type="application/atom+xml" title="${sitetitle} Atom Feed" />
+	<link rel="icon" href="/favicon.png" type="image/png" />
 	<!-- This site is created using saait: https://git.codemadness.org/saait/file/README.html -->
 </head>
 <body>
-	<div id="menuwrap">
+	<nav id="menuwrap">
 		<table id="menu" width="100%" border="0">
 		<tr>
 			<td id="links" align="left">
-				<a href="index.html" title="Blog">Blog</a> |
-				<a href="//git.codemadness.org/" title="Some of my projects">Git</a> |
-				<a href="/releases/" title="Software releases">Releases</a> |
-				<a href="gopher://codemadness.org" title="My gopherhole">Gopherhole</a>
+				<a href="index.html">Blog</a> |
+				<a href="/git/" title="Git repository with some of my projects">Git</a> |
+				<a href="/releases/">Releases</a> |
+				<a href="gopher://codemadness.org">Gopherhole</a>
 			</td>
 			<td id="links-contact" align="right">
 				<span class="hidden"> | </span>
-				<a href="atom.xml" title="Atom feed">Atom</a> |
-				<a href="tor-service.html" title="Tor service">Tor</a> |
-				<a href="pgp.asc" title="PGP key">PGP</a> |
+				<a href="atom.xml">Atom feed</a> |
+				<a href="pgp.asc">PGP</a> |
 				<a href="mailto:${sitemail}" title="Mail me">Mail</a>
 			</td>
 		</tr>
 		</table>
-	</div>
+	</nav>
 	<hr class="hidden" />
-	<div id="mainwrap">
+	<main id="mainwrap">
 		<div id="main">
+			<article>

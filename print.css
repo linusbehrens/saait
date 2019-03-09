@@ -3,6 +3,12 @@ a:visited {
 	color: inherit;
 	text-decoration: none;
 }
+/* HTML5 semantic tags: some (older) browsers display this inline by default */
+article, figcaption, figure, header, main {
+	display: block;
+}
+/* hide navigation menus when printing */
+nav,
 #menuwrap,
 .hidden {
 	display: none;
