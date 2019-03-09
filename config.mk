@@ -3,24 +3,15 @@
 # paths
 PREFIX = /usr/local
 MANPREFIX = ${PREFIX}/man
+DOCPREFIX = ${PREFIX}/share/doc/saait
 
 # compiler and linker
-#CC = cc
+CC = cc
 
-# includes and libs
-INCS =
-LIBS =
+SAAIT_CFLAGS = ${CFLAGS}
+SAAIT_LDFLAGS = ${LDFLAGS}
+SAAIT_CPPFLAGS = -D_DEFAULT_SOURCE
 
 # debug
-#CFLAGS = -fstack-protector-all -O0 -g -std=c99 -Wall -Wextra -pedantic ${INCS}
-#LDFLAGS = ${LIBS}
-
-# optimized
-CFLAGS = -O2 -std=c99 ${INCS}
-LDFLAGS = -s ${LIBS}
-
-# optimized static
-#CFLAGS = -static -O2 -std=c99 ${INCS}
-#LDFLAGS = -static -s ${LIBS}
-
-CPPFLAGS = -D_DEFAULT_SOURCE ${INCS}
+#SAAIT_CFLAGS = -fstack-protector-all -O0 -g -std=c99 -Wall -Wextra -pedantic
+#SAAIT_LDFLAGS =

@@ -20,10 +20,10 @@ OBJ = ${SRC:.c=.o}
 all: ${BIN}
 
 .o:
-	${CC} ${LDFLAGS} -o $@ ${LIBS}
+	${CC} ${SAAIT_LDFLAGS} -o $@
 
 .c.o:
-	${CC} -c ${CFLAGS} ${CPPFLAGS} -o $@ -c $<
+	${CC} -c ${SAAIT_CFLAGS} ${SAAIT_CPPFLAGS} -o $@ -c $<
 
 dist:
 	rm -rf ${NAME}-${VERSION}
@@ -53,15 +53,15 @@ install: all
 	cp -f ${BIN} ${DESTDIR}${PREFIX}/bin
 	for f in ${BIN}; do chmod 755 ${DESTDIR}${PREFIX}/bin/$$f; done
 	# installing example files.
-	mkdir -p ${DESTDIR}${PREFIX}/share/${NAME}
+	mkdir -p ${DESTDIR}${DOCPREFIX}
 	cp -f \
 		README\
 		print.css\
 		style.css\
 		config.cfg\
-		${DESTDIR}${PREFIX}/share/${NAME}
+		${DESTDIR}${DOCPREFIX}
 	# pages and templates examples.
-	cp -rf pages templates ${DESTDIR}${PREFIX}/share/${NAME}
+	cp -rf pages templates ${DESTDIR}${DOCPREFIX}
 	# installing manual pages.
 	mkdir -p ${DESTDIR}${MANPREFIX}/man1
 	cp -f ${MAN1} ${DESTDIR}${MANPREFIX}/man1
@@ -72,14 +72,14 @@ uninstall:
 	for f in ${BIN}; do rm -f ${DESTDIR}${PREFIX}/bin/$$f; done
 	# removing example files.
 	rm -f \
-		${DESTDIR}${PREFIX}/share/${NAME}/README\
-		${DESTDIR}${PREFIX}/share/${NAME}/print.css\
-		${DESTDIR}${PREFIX}/share/${NAME}/style.css\
-		${DESTDIR}${PREFIX}/share/${NAME}/config.cfg
+		${DESTDIR}${DOCPREFIX}/README\
+		${DESTDIR}${DOCPREFIX}/print.css\
+		${DESTDIR}${DOCPREFIX}/style.css\
+		${DESTDIR}${DOCPREFIX}/config.cfg
 	# pages and templates examples.
-	rm -rf ${DESTDIR}${PREFIX}/share/${NAME}/templates \
-		${DESTDIR}${PREFIX}/share/${NAME}/pages
-	-rmdir ${DESTDIR}${PREFIX}/share/${NAME}
+	rm -rf ${DESTDIR}${DOCPREFIX}/templates \
+		${DESTDIR}${DOCPREFIX}/pages
+	-rmdir ${DESTDIR}${DOCPREFIX}
 	# removing manual pages.
 	for m in ${MAN1}; do rm -f ${DESTDIR}${MANPREFIX}/man1/$$m; done
 
