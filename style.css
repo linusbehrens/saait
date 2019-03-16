@@ -6,8 +6,7 @@ body {
 	color: #000;
 	font-family: sans-serif;
 	margin: 0;
-	padding: 0;
-	text-align: center;
+	padding: 1ex;
 }
 /* HTML5 semantic tags: some (older) browsers display this inline by default */
 article, figcaption, figure, header, main, nav {
@@ -59,18 +58,17 @@ code {
 	padding: 5px;
 	word-wrap: normal;
 }
-#menuwrap {
-	padding: 1ex;
+#menu td {
+	padding: 1ex 0;
 }
 #main {
 	border-top: 3px solid #aaa;
-	padding: 0 1ex;
 }
+#menuwrap,
 #menu,
 #main {
 	margin: 0px auto;
 	max-width: 80ex;
-	text-align: left;
 }
 #menu a {
 	font-weight: bold;
