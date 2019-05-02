@@ -1,5 +1,5 @@
 <entry>
-	<title type="html">${title}</title>
+	<title type="text">${title}</title>
 	<link rel="alternate" type="text/html" href="${siteurl}/${filename}" />
 	<id>${siteurl}/${filename}</id>
 	<updated>${updated}T00:00:00Z</updated>
@@ -8,5 +8,5 @@
 		<name>${author}</name>
 		<uri>${siteurl}</uri>
 	</author>
-	<summary type="html">${description}</summary>
+	<summary type="text">${description}</summary>
 </entry>
