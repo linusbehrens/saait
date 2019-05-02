@@ -1,7 +1,9 @@
+.POSIX:
+
 include config.mk
 
 NAME = saait
-VERSION = 0.3
+VERSION = 0.4
 SRC = \
 	saait.c
 HDR = \
