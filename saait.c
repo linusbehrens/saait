@@ -86,12 +86,12 @@ void
 catfile(FILE *fpin, const char *ifile, FILE *fpout, const char *ofile)
 {
 	char buf[READ_BUF_SIZ];
-	size_t r, w;
+	size_t r;
 
 	while (!feof(fpin)) {
 		if (!(r = fread(buf, 1, sizeof(buf), fpin)))
 			break;
-		if ((w = fwrite(buf, 1, r, fpout)) != r)
+		if ((fwrite(buf, 1, r, fpout)) != r)
 			break;
 		if (r != sizeof(buf))
 			break;
