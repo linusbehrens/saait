@@ -171,7 +171,7 @@ setvar(struct variable **vars, struct variable *var, int override)
 	}
 
 	/* search: set or append */
-	for (p = NULL, v = *vars; v; v = v->next) {
+	for (p = NULL, v = *vars; v; v = v->next, p = v) {
 		if (!strcmp(var->key, v->key)) {
 			if (!override)
 				return;
@@ -192,7 +192,6 @@ setvar(struct variable **vars, struct variable *var, int override)
 			v->next = var;
 			return;
 		}
-		p = v;
 	}
 }
 
@@ -402,7 +401,7 @@ main(int argc, char *argv[])
 		break;
 	default:
 		usage();
-	} ARGEND;
+	} ARGEND
 
 	/* global config */
 	global = readconfig(configfile);
