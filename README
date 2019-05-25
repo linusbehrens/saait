@@ -8,7 +8,7 @@ Some parts are intentionally hardcoded, C knowledge is required.
 
 Dependencies:
 -------------
-- C compiler (C99), tested on gcc, clang, tcc.
+- C compiler (C99), tested on gcc, clang.
 - libc
 
 
