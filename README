@@ -6,14 +6,14 @@ Pronounciation:          site
 Some parts are intentionally hardcoded, C knowledge is required.
 
 
-Dependencies:
--------------
+Dependencies
+------------
 - C compiler (C99), tested on gcc, clang.
 - libc
 
 
-Tested and works on:
---------------------
+Tested and works on
+-------------------
 - OpenBSD
 - Linux (glibc)
 - Windows (mingw and cygwin)
@@ -38,11 +38,18 @@ the templatename "page" is special and will be used per page.
 otherwise the directory name is used as the output file, for example
 templates/atom.xml/templatefiles* will be: output/atom.xml
 
-See config.h to modify the templates.
+the following filename prefixes for template blocks are detected:
+
+"header." - header block.
+"item."   - item block
+"footer." - footer block.
+
+If a filename does not exist then the template block is not processed and will
+have the same result as an empty file.
 
 
-Cfg file and template syntax:
------------------------------
+Cfg file and template syntax
+----------------------------
 
 Special variables set:
 htmlfile (if not already set)    path to input HTML content filename.
@@ -59,8 +66,8 @@ ${}    escaped HTML/XML string.
 %{}    insert contents of file of variable value.
 
 
-Usage:
-------
+Usage
+-----
 
 1. Adjust the global config.cfg file which provides defaults for all pages.
 2. Call saait from a directory that is providing a config.cfg and a
@@ -78,8 +85,8 @@ Usage:
   templates/index.html/header.html
 
 
-Usage examples:
----------------
+Usage examples
+--------------
 
 this is a basic example:
 
