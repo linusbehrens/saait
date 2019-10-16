@@ -1,4 +1,5 @@
 generate:
+	mkdir -p output
 	saait `ls -1r pages/*.cfg`
 	cp style.css print.css output/
 
