@@ -1,6 +1,6 @@
 generate:
 	mkdir -p output
-	saait `ls -1r pages/*.cfg`
+	find pages -type f -name '*.cfg' -print0 | sort -zr | xargs -0 saait
 	cp style.css print.css output/
 
 view:
