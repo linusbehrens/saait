@@ -98,6 +98,7 @@ this is an example for how it's used in practice and for many pages:
 
 or:
 
-  $ saait `ls -1r pages/*.cfg`
+  $ mkdir -p output
+  $ find pages -type f -name '*.cfg' -print0 | sort -zr | xargs -0 saait
   $ cp style.css print.css output/
   $ rsync -av output/ user@somehost:/var/www/htdocs/
