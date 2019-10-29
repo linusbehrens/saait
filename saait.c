@@ -33,22 +33,6 @@ char *argv0;
 
 static struct variable *global;
 
-/* Escape characters below as HTML 2.0 / XML 1.0. */
-void
-xmlencode(const char *s, FILE *fp)
-{
-	for (; *s; s++) {
-		switch(*s) {
-		case '<':  fputs("&lt;",   fp); break;
-		case '>':  fputs("&gt;",   fp); break;
-		case '\'': fputs("&#39;",  fp); break;
-		case '&':  fputs("&amp;",  fp); break;
-		case '"':  fputs("&quot;", fp); break;
-		default:   fputc(*s, fp);
-		}
-	}
-}
-
 char *
 estrdup(const char *s)
 {
@@ -300,6 +284,22 @@ readconfig(const char *file)
 	free(data);
 
 	return c;
+}
+
+/* Escape characters below as HTML 2.0 / XML 1.0. */
+void
+xmlencode(const char *s, FILE *fp)
+{
+	for (; *s; s++) {
+		switch(*s) {
+		case '<':  fputs("&lt;",   fp); break;
+		case '>':  fputs("&gt;",   fp); break;
+		case '\'': fputs("&#39;",  fp); break;
+		case '&':  fputs("&amp;",  fp); break;
+		case '"':  fputs("&quot;", fp); break;
+		default:   fputc(*s, fp);
+		}
+	}
 }
 
 void
