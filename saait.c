@@ -291,7 +291,7 @@ void
 xmlencode(const char *s, FILE *fp)
 {
 	for (; *s; s++) {
-		switch(*s) {
+		switch (*s) {
 		case '<':  fputs("&lt;",   fp); break;
 		case '>':  fputs("&gt;",   fp); break;
 		case '\'': fputs("&#39;",  fp); break;
