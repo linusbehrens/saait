@@ -1,4 +1,7 @@
-saait - the most boring static page generator
+saait
+-----
+
+the most boring static page generator
 
 Meaning of saai (dutch): boring
 Pronounciation:          site
@@ -6,18 +9,31 @@ Pronounciation:          site
 Some parts are intentionally hardcoded, C knowledge is required.
 
 
+Build and install
+-----------------
+
+$ make
+# make install
+
+
 Dependencies
 ------------
+
 - C compiler (C99), tested on gcc, clang.
 - libc
+- POSIX make (optional).
 
 
 Tested and works on
 -------------------
+
 - OpenBSD
 - Linux (glibc)
 - Windows (mingw and cygwin)
 
+
+Structure
+---------
 
 Directory structure for pages:
 
