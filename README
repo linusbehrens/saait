@@ -1,12 +1,12 @@
 saait
 -----
 
-the most boring static page generator
+The most boring static page generator.
 
 Meaning of saai (dutch): boring
 Pronounciation:          site
 
-Some parts are intentionally hardcoded, C knowledge is required.
+Some parts are intentionally hardcoded in C for simplicity.
 
 
 Build and install
@@ -19,102 +19,214 @@ $ make
 Dependencies
 ------------
 
-- C compiler (C99), tested on gcc, clang.
+- C compiler (C99), tested on gcc and clang.
 - libc
 - POSIX make (optional).
+- mandoc for documentation: https://mdocml.bsd.lv/ (optional).
 
 
 Tested and works on
 -------------------
 
 - OpenBSD
-- Linux (glibc)
-- Windows (mingw and cygwin)
+- Linux (glibc).
+- Windows (mingw and cygwin).
 
 
-Structure
----------
+Documentation
+-------------
 
-Directory structure for pages:
-
-- pages/file1.html
-- pages/file1.cfg
+See the man page of saait(1).
 
 
-Directory structure for templates:
+Man page
+--------
 
-- templates/<templatename>/item.ext
-- templates/<templatename>/header.ext
-- templates/<templatename>/footer.ext
+NAME
+     saait  the most boring static page generator
 
-The files are saved as output/<templatename>.ext
+SYNOPSIS
+     saait [-c configfile] [-o outputdir] [-t templatesdir] pages...
 
-the templatename "page" is special and will be used per page.
+DESCRIPTION
+     saait writes HTML pages to the output directory.
 
-otherwise the directory name is used as the output file, for example
-templates/atom.xml/templatefiles* will be: output/atom.xml
+     The arguments pages are page .cfg files, which are processed in the given
+     order.
 
-the following filename prefixes for template blocks are detected:
+     The options are as follows:
 
-"header." - header block.
-"item."   - item block
-"footer." - footer block.
+     -c configfile
+	     The global configuration file, the default is "config.cfg".  Each
+	     page configuration file inherits the values from this file.  The
+	     values can be overwritten per page.
 
-If a filename does not exist then the template block is not processed and will
-have the same result as an empty file.
+     -o outputdir
+	     The output directory, the default is "output".
 
+     -t templatesdir
+	     The templates directory, the default is "templates".
 
-Cfg file and template syntax
-----------------------------
+DIRECTORY AND FILE STRUCTURE
+     A recommended directory structure for pages, but the names can be
+     anything:
+     pages/001-page.cfg
+     pages/001-page.html
+     pages/002-page.cfg
+     pages/002-page.html
 
-Special variables set:
-htmlfile (if not already set)    path to input HTML content filename.
-filename (can be overwritten)    basename of output content HTML file.
+     The directory and files structure for templates must be:
+     templates/<templatename>/header.ext
+     templates/<templatename>/item.ext
+     templates/<templatename>/footer.ext
 
-Special variables used:
-index    if set to 0 then don't list this page as an item for the
-         templates except for the "page" template. This can be used to hide
-         a page from the index.html and Atom feed.
+     The following filename prefixes are detected for template blocks and
+     processed in this order:
 
-Variables:
-${}    escaped HTML/XML string.
-#{}    literal string.
-%{}    insert contents of file of variable value.
+     "header."
+	     Header block.
 
+     "item."
+	     Item block.
 
-Usage
------
+     "footer."
+	     Footer block.
 
-1. Adjust the global config.cfg file which provides defaults for all pages.
-2. Call saait from a directory that is providing a config.cfg and a
-   templates folder. Those are included in the source, so simply call it from
-   the source directory.
-3. For each *.cfg file there has to be a corresponding *.html file with the
-   same basename. They have to be placed in the same folder.
-   optionally they can be overridden with the special variable "htmlfile".
-4. Saait is called naming an output directory and providing one or more *.cfg
-   files as parameters.
-5. Modify the following two template files, in order to change the items
-   displayed in the header (Blog, Git, Github, etc...):
+     The files are saved as output/<templatename>, for example
+     templates/atom.xml/* will become: output/atom.xml .  If a filename does
+     not exist then the template block is not processed and will be the same
+     result as if it was an empty file.
 
-  templates/page/header.html
-  templates/index.html/header.html
+     Hidden template directories (starting with ".") are ignored.
 
+     The templatename "page" is special and will be used per page.
 
-Usage examples
---------------
+CFG FILE
+     A .cfg file has a simple key=value configuration syntax, for example:
 
-this is a basic example:
+     # an example page.
+     filename=example.html
+     title=Example page
+     description=This is an example page
+     created=2009-04-12
+     updated=2009-04-12
 
-  $ saait -o /path/to/www /path/to/001-example.cfg
+     The following variables names are special with their respective default
+     values:
 
-this is an example for how it's used in practice and for many pages:
+     filename
+	     The relative file path of the output HTML file for this page.
+	     The path is relative to the outputdir.
 
-  $ saait -o /path/to/www /path/to/*.cfg
+     htmlfile
+	     Path to the input HTML content filename, by default this is the
+	     path of the .cfg file with .cfg replaced to .html.
 
-or:
+     index   If set to 0 then this page is not processed for templates except
+	     for the "page" template.  This can be used to hide pages from
+	     templates such as index.html or from listing in an Atom feed.
 
-  $ mkdir -p output
-  $ find pages -type f -name '*.cfg' -print0 | sort -zr | xargs -0 saait
-  $ cp style.css print.css output/
-  $ rsync -av output/ user@somehost:/var/www/htdocs/
+     A line starting with # is ignored and can be used as a comment.
+
+TEMPLATE SYNTAX
+     The variables set in a .cfg file can be used inside templates, but not
+     pages.
+
+     The possible operators for variables are:
+
+     $	     Escapes a XML string, for example: < to the entity &lt;.
+
+     #	     Literal raw string value.
+
+     %	     Insert contents of file of the value of the variable.
+
+     For example in a HTML template:
+
+     <article>
+	     <header>
+		     <h1><a href="">${title}</a></h1>
+		     <p>
+			     <strong>Last modification on </strong>
+			     <time datetime="${updated}">${updated}</time>
+		     </p>
+	     </header>
+	     %{htmlfile}
+     </article>
+
+EXIT STATUS
+     The saait utility exits 0 on success, and >0 if an error occurs.
+
+EXAMPLES
+     A basic usage example:
+
+     1.	  Create a directory for a new site:
+
+	  mkdir newsite
+
+     2.	  Copy the example pages, templates, global config file and example
+	  stylesheets to a directory:
+
+	  cp -r pages templates config.cfg style.css print.css newsite/
+
+     3.	  Change the current directory to the created directory.
+
+	  cd newsite/
+
+     4.	  Adjust the values in the global config.cfg file which provides
+	  defaults for all pages.
+
+     5.	  If you want to modify parts of the header, like the navigation menu
+	  items, you can change the following two template files:
+	  templates/page/header.html
+	  templates/index.html/header.html
+
+     6.	  Create any new pages in the pages directory.	For each *.cfg file
+	  there has to be a corresponding *.html file with the same basename.
+	  They have to be placed in the same folder.  Optionally they can be
+	  overridden with the special variable "htmlfile".  See the copied
+	  example pages in this directory.
+
+     7.	  Create an output directory:
+
+	  mkdir -p output
+
+     8.	  After any modifications the following commands can be used to
+	  generate the output and process the pages in descending order:
+
+	  find pages -type f -name '*.cfg' -print0 | sort -zr | xargs -0 saait
+
+     9.	  Copy the modified stylesheets to the output directory also:
+
+	  cp style.css print.css output/
+
+     10.  Open output/index.html locally in your webbrowser to review the
+	  changes.
+
+     11.  To synchronize files, you can securely transfer them via SSH using
+	  rsync:
+
+	  rsync -av output/ user@somehost:/var/www/htdocs/
+
+     Below is an example to use saait with Markdown.  A possible method could
+     be to just convert the Markdown to HTML and to run saait after that as
+     usual.
+
+     In this example it uses smu for the Markdown processor, available at:
+     https://github.com/Gottox/smu :
+
+     cd pages
+     for f in *.md; do
+	     smu -n < "$f" > "$(basename "$f" .md).html"
+     done
+
+TRIVIA
+     The most boring static page generator.
+
+     Meaning of saai (dutch): boring, pronunciation of saait: site
+
+SEE ALSO
+     find(1), sort(1), xargs(1)
+
+AUTHORS
+     Hiltjo Posthuma <hiltjo@codemadness.org>
+

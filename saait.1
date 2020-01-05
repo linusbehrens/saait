@@ -1,17 +1,212 @@
-.Dd Nov 14, 2016
+.Dd January 5, 2020
 .Dt SAAIT 1
 .Os
 .Sh NAME
 .Nm saait
-.Nd static web page generator
+.Nd the most boring static page generator
 .Sh SYNOPSIS
 .Nm
 .Op Fl c Ar configfile
 .Op Fl o Ar outputdir
-.Op Fl t Ar templatedir
+.Op Fl t Ar templatesdir
 .Ar pages...
 .Sh DESCRIPTION
 .Nm
-writes static HTML pages to the output directory.
+writes HTML pages to the output directory.
+.Pp
+The arguments
+.Ar pages
+are page .cfg files, which are processed in the given order.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl c Ar configfile
+The global configuration file, the default is "config.cfg".
+Each page configuration file inherits the values from this file.
+The values can be overwritten per page.
+.It Fl o Ar outputdir
+The output directory, the default is "output".
+.It Fl t Ar templatesdir
+The templates directory, the default is "templates".
+.El
+.Sh DIRECTORY AND FILE STRUCTURE
+A recommended directory structure for pages, but the names can be anything:
+.Bl -tag -width Ds -compact
+.It pages/001-page.cfg
+.It pages/001-page.html
+.It pages/002-page.cfg
+.It pages/002-page.html
+.El
+.Pp
+The directory and files structure for templates must be:
+.Bl -tag -width Ds -compact
+.It templates/<templatename>/header.ext
+.It templates/<templatename>/item.ext
+.It templates/<templatename>/footer.ext
+.El
+.Pp
+The following filename prefixes are detected for template blocks and processed
+in this order:
+.Bl -tag -width Ds
+.It Qo "header." Qc
+Header block.
+.It Qo "item." Qc
+Item block.
+.It Qo "footer." Qc
+Footer block.
+.El
+.Pp
+The files are saved as output/<templatename>, for example
+templates/atom.xml/* will become: output/atom.xml .
+If a filename does not exist then the template block is not processed and will
+be the same result as if it was an empty file.
+.Pp
+Hidden template directories (starting with ".") are ignored.
+.Pp
+The templatename "page" is special and will be used per page.
+.Sh CFG FILE
+A .cfg file has a simple key=value configuration syntax, for example:
+.Bd -literal
+# an example page.
+filename=example.html
+title=Example page
+description=This is an example page
+created=2009-04-12
+updated=2009-04-12
+.Ed
+.Pp
+The following variables names are special with their respective default values:
+.Bl -tag -width Ds
+.It filename
+The relative file path of the output HTML file for this page.
+The path is relative to the
+.Ar outputdir .
+.It htmlfile
+Path to the input HTML content filename, by default this is the path of
+the .cfg file with .cfg replaced to .html.
+.It index
+If set to 0 then this page is not processed for templates except for the
+"page" template.
+This can be used to hide pages from templates such as index.html or from
+listing in an Atom feed.
+.El
+.Pp
+A line starting with # is ignored and can be used as a comment.
+.Sh TEMPLATE SYNTAX
+The variables set in a .cfg file can be used inside templates, but not pages.
+.Pp
+The possible operators for variables are:
+.Bl -tag -width Ds
+.It $
+Escapes a XML string, for example: < to the entity &lt;.
+.It #
+Literal raw string value.
+.It %
+Insert contents of file of the value of the variable.
+.El
+.Pp
+For example in a HTML template:
+.Bd -literal
+<article>
+	<header>
+		<h1><a href="">${title}</a></h1>
+		<p>
+			<strong>Last modification on </strong>
+			<time datetime="${updated}">${updated}</time>
+		</p>
+	</header>
+	%{htmlfile}
+</article>
+.Ed
+.Sh EXIT STATUS
+.Ex -std
+.Sh EXAMPLES
+A basic usage example:
+.Bl -enum
+.It
+Create a directory for a new site:
+.Bd -literal
+mkdir newsite
+.Ed
+.It
+Copy the example pages, templates, global config file and example
+stylesheets to a directory:
+.Bd -literal
+cp -r pages templates config.cfg style.css print.css newsite/
+.Ed
+.It
+Change the current directory to the created directory.
+.Bd -literal
+cd newsite/
+.Ed
+.It
+Adjust the values in the global config.cfg file which provides defaults for
+all pages.
+.It
+If you want to modify parts of the header, like the navigation menu items,
+you can change the following two template files:
+.Bl -item -compact
+.It
+templates/page/header.html
+.It
+templates/index.html/header.html
+.El
+.It
+Create any new pages in the pages directory.
+For each *.cfg file there has to be a corresponding *.html file with the same
+basename.
+They have to be placed in the same folder.
+Optionally they can be overridden with the special variable "htmlfile".
+See the copied example pages in this directory.
+.It
+Create an output directory:
+.Bd -literal
+mkdir -p output
+.Ed
+.It
+After any modifications the following commands can be used to generate the
+output and process the pages in descending order:
+.Bd -literal
+find pages -type f -name '*.cfg' -print0 | sort -zr | xargs -0 saait
+.Ed
+.It
+Copy the modified stylesheets to the output directory also:
+.Bd -literal
+cp style.css print.css output/
+.Ed
+.It
+Open output/index.html locally in your webbrowser to review the changes.
+.It
+To synchronize files, you can securely transfer them via SSH using rsync:
+.Bd -literal
+rsync -av output/ user@somehost:/var/www/htdocs/
+.Ed
+.El
+.Pp
+Below is an example to use
+.Nm
+with Markdown.
+A possible method could be to just convert the Markdown to HTML and to
+run
+.Nm
+after that as usual.
+.Pp
+In this example it uses smu for the Markdown processor, available at:
+.Lk https://github.com/Gottox/smu
+:
+.Bd -literal
+cd pages
+for f in *.md; do
+	smu -n < "$f" > "$(basename "$f" .md).html"
+done
+.Ed
+.Sh TRIVIA
+The most boring static page generator.
+.Pp
+Meaning of saai (dutch): boring, pronunciation of saait: site
+.Sh SEE ALSO
+.Xr find 1 ,
+.Xr sort 1 ,
+.Xr xargs 1
 .Sh AUTHORS
 .An Hiltjo Posthuma Aq Mt hiltjo@codemadness.org
