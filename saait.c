@@ -496,8 +496,9 @@ main(int argc, char *argv[])
 	for (i = 0; i < (size_t)argc; i++) {
 		c = readconfig(argv[i]);
 
+		setvar(&c, newvar("index", "1"), 0);
 		v = getvar(c, "index");
-		doindex = !(v && v->value[0] == '0');
+		doindex = (!v || strcmp(v->value, "0"));
 
 		if ((p = strrchr(argv[i], '.')))
 			r = snprintf(htmlfile, sizeof(htmlfile), "%.*s.html",
