@@ -375,7 +375,7 @@ writepage(FILE *fp, const char *file, struct variable *c, char *s)
 void
 usage(void)
 {
-	fprintf(stderr, "%s [-c config] [-o outputdir] [-t templatedir] "
+	fprintf(stderr, "%s [-c config] [-o outputdir] [-t templatesdir] "
 	                "pages...\n", argv0);
 	exit(1);
 }
@@ -415,7 +415,7 @@ main(int argc, char *argv[])
 	/* global config */
 	global = readconfig(configfile);
 
-	/* load templates, must start with header., item. or footer.  */
+	/* load templates, must start with "header.", "item." or "footer."  */
 	templateslen = 0;
 	if (!(bdir = opendir(templatedir))) {
 		fprintf(stderr, "opendir: %s: %s\n", templatedir, strerror(errno));
