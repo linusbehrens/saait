@@ -1,4 +1,4 @@
-.Dd January 5, 2020
+.Dd January 7, 2020
 .Dt SAAIT 1
 .Os
 .Sh NAME
@@ -72,7 +72,7 @@ filename=example.html
 title=Example page
 description=This is an example page
 created=2009-04-12
-updated=2009-04-12
+updated=2009-04-14
 .Ed
 .Pp
 The following variables names are special with their respective default values:
@@ -105,7 +105,7 @@ Literal raw string value.
 Insert contents of file of the value of the variable.
 .El
 .Pp
-For example in a HTML template:
+For example in a HTML item template:
 .Bd -literal
 <article>
 	<header>
@@ -140,8 +140,7 @@ Change the current directory to the created directory.
 cd newsite/
 .Ed
 .It
-Adjust the values in the global config.cfg file which provides defaults for
-all pages.
+Change the values in the global config.cfg file.
 .It
 If you want to modify parts of the header, like the navigation menu items,
 you can change the following two template files:
@@ -153,9 +152,7 @@ templates/index.html/header.html
 .El
 .It
 Create any new pages in the pages directory.
-For each *.cfg file there has to be a corresponding *.html file with the same
-basename.
-They have to be placed in the same folder.
+For each *.cfg file there has to be a corresponding *.html file.
 Optionally they can be overridden with the special variable "htmlfile".
 See the copied example pages in this directory.
 .It
@@ -183,9 +180,10 @@ rsync -av output/ user@somehost:/var/www/htdocs/
 .Ed
 .El
 .Pp
-Below is an example to use
+Below is another example to use
 .Nm
-with Markdown.
+with Markdown:
+.Pp
 A possible method could be to just convert the Markdown to HTML and to
 run
 .Nm
