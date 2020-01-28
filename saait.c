@@ -1,5 +1,3 @@
-#include <sys/types.h>
-
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
