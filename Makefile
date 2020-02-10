@@ -35,7 +35,7 @@ all: ${BIN}
 	${CC} ${SAAIT_LDFLAGS} -o $@
 
 .c.o:
-	${CC} -c ${SAAIT_CFLAGS} ${SAAIT_CPPFLAGS} -o $@ -c $<
+	${CC} ${SAAIT_CFLAGS} ${SAAIT_CPPFLAGS} -o $@ -c $<
 
 dist:
 	rm -rf ${NAME}-${VERSION}
