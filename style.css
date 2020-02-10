@@ -21,10 +21,10 @@ hr {
 	height: 3px;
 }
 h1 {
-	font-size: 160%;
+	font-size: 140%;
 }
 h2 {
-	font-size: 140%;
+	font-size: 120%;
 }
 h3 {
 	font-size: 120%;
@@ -54,6 +54,7 @@ code {
 	background-color: #eee;
 	border: 3px solid #aaa;
 	display: block;
+	font-family: monospace;
 	overflow-x: auto;
 	padding: 5px;
 	word-wrap: normal;
