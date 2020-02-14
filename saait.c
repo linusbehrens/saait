@@ -19,15 +19,29 @@
 #define READ_BUF_SIZ 16384
 #define LEN(s)     (sizeof(s)/sizeof(*s))
 
+enum { BlockHeader = 0, BlockItem, BlockFooter, BlockLast };
+
 struct variable {
 	char *key, *value;
 	struct variable *next;
 };
 
-#include "arg.h"
-char *argv0;
+struct block {
+	char *name; /* filename */
+	char *data; /* content (set at runtime) */
+};
 
-#include "config.h"
+struct template {
+	char *name;
+	/* blocks: header, item, footer */
+	struct block blocks[BlockLast];
+	/* output FILE * (set at runtime) */
+	FILE *fp;
+};
+
+static const char *configfile  = "config.cfg";
+static const char *outputdir   = "output";
+static const char *templatedir = "templates";
 
 static struct variable *global; /* global config variables */
 
@@ -375,7 +389,7 @@ writepage(FILE *fp, const char *name, const char *forname,
 }
 
 void
-usage(void)
+usage(const char *argv0)
 {
 	fprintf(stderr, "%s [-c configfile] [-o outputdir] [-t templatesdir] "
 	                "pages...\n", argv0);
@@ -393,26 +407,25 @@ main(int argc, char *argv[])
 	char file[PATH_MAX + 1], htmlfile[PATH_MAX + 1], path[PATH_MAX + 1];
 	char outputfile[PATH_MAX + 1], *p, *filename;
 	size_t i, j, k, templateslen;
-	int r, doindex;
+	int argi, r;
 
 	if (pledge("stdio cpath rpath wpath", NULL) == -1) {
 		fprintf(stderr, "pledge: %s\n", strerror(errno));
 		return 1;
 	}
 
-	ARGBEGIN {
-	case 'c':
-		configfile = EARGF(usage());
-		break;
-	case 'o':
-		outputdir = EARGF(usage());
-		break;
-	case 't':
-		templatedir = EARGF(usage());
-		break;
-	default:
-		usage();
-	} ARGEND
+	for (argi = 1; argi < argc; argi++) {
+		if (argv[argi][0] != '-')
+			break;
+		if (argi + 1 >= argc)
+			usage(argv[0]);
+		switch (argv[argi][1]) {
+		case 'c': configfile = argv[argi + 1]; break;
+		case 'o': outputdir = argv[argi + 1]; break;
+		case 't': templatedir = argv[argi + 1]; break;
+		default: usage(argv[0]); break;
+		}
+	}
 
 	/* global config */
 	global = readconfig(configfile);
@@ -497,7 +510,7 @@ main(int argc, char *argv[])
 	}
 
 	/* pages */
-	for (i = 0; i < (size_t)argc; i++) {
+	for (i = argi; i < (size_t)argc; i++) {
 		c = readconfig(argv[i]);
 
 		setvar(&c, newvar("index", "1"), 0);
