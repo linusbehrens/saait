@@ -514,10 +514,6 @@ main(int argc, char *argv[])
 	for (i = argi; i < (size_t)argc; i++) {
 		c = readconfig(argv[i]);
 
-		setvar(&c, newvar("index", "1"), 0);
-		v = getvar(c, "index");
-		doindex = (!v || strcmp(v->value, "0"));
-
 		if ((p = strrchr(argv[i], '.')))
 			r = snprintf(htmlfile, sizeof(htmlfile), "%.*s.html",
 			             (int)(p - argv[i]), argv[i]);
@@ -566,8 +562,6 @@ main(int argc, char *argv[])
 				}
 				fclose(templates[j].fp);
 			} else {
-				if (!doindex)
-					continue; /* do not include in index */
 				b = &templates[j].blocks[BlockItem];
 				writepage(templates[j].fp, b->name, argv[i], c,
 				          b->data);
