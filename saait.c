@@ -257,8 +257,8 @@ parsevars(const char *file, const char *s)
 			exit(1);
 		}
 
-		/* trim whitespace at end of key: but whitespace in names are
-		   allowed */
+		/* trim whitespace at end of key: but whitespace inside names
+		   are allowed */
 		for (keyend = s++; keyend > keystart &&
 		                 (keyend[-1] == ' ' || keyend[-1] == '\t');
 		     keyend--)
@@ -270,7 +270,8 @@ parsevars(const char *file, const char *s)
 			exit(1);
 		}
 
-		valuestart = s;
+		/* trim whitespace before value */
+		valuestart = &s[strspn(s, " \t")];
 		s = &s[strcspn(s, "\r\n")];
 		valueend = s;
 
