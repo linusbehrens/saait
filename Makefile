@@ -15,9 +15,6 @@ SAAIT_CPPFLAGS = -D_DEFAULT_SOURCE
 
 SRC = \
 	saait.c
-HDR = \
-	arg.h\
-	config.h
 BIN = \
 	saait
 MAN1 = \
@@ -40,7 +37,7 @@ all: ${BIN}
 dist:
 	rm -rf ${NAME}-${VERSION}
 	mkdir -p ${NAME}-${VERSION}
-	cp -f ${MAN1} ${HDR} ${SRC} ${DOC} \
+	cp -f ${MAN1} ${SRC} ${DOC} \
 		Makefile \
 		config.cfg print.css style.css \
 		${NAME}-${VERSION}
@@ -51,7 +48,7 @@ dist:
 		gzip -c > ${NAME}-${VERSION}.tar.gz
 	rm -rf ${NAME}-${VERSION}
 
-${OBJ}: ${HDR}
+${OBJ}:
 
 saait: saait.o
 	${CC} -o $@ saait.o ${LDFLAGS}
