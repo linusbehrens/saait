@@ -33,6 +33,23 @@ Tested and works on
 - Windows (mingw and cygwin).
 
 
+Example of a workflow
+---------------------
+
+This script monitors pages for changes and for new files in the directory and
+regenerates static files if this happens. If successful then refreshes the
+current window/tab in Firefox.
+
+Dependencies: make, xdotool, entr.
+
+	#!/bin/sh
+	if test x"$1" = x"rebuild"; then
+		make && xdotool search --class firefox key F5
+	else
+		while :; do find pages | entr -d -p "$(readlink -f "$0")" rebuild; done
+	fi
+
+
 Documentation
 -------------
 
