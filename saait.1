@@ -77,21 +77,27 @@ updated = 2009-04-14
 .Pp
 The following variables names are special with their respective default values:
 .Bl -tag -width Ds
+.It contentfile
+Path to the input content filename, by default this is the path of
+the config file with the last extension replaced to ".html".
 .It filename
-The relative file path of the output HTML file for this page.
-The path is relative to the
-.Ar outputdir .
-.It htmlfile
-Path to the input HTML content filename, by default this is the path of
-the config file with the last extension replaced to .html.
+The filename or relative file path for the output file for this page.
+By default the value is the basename of the
+.Va contentfile .
+The path of the written output file is the value of
+.Va filename
+appended to the
+.Ar outputdir
+path.
 .El
 .Pp
-A line starting with # is ignored and can be used as a comment.
+A line starting with # is a comment and is ignored.
 .Pp
 TABs and spaces before and after a variable name are ignored.
 TABs and spaces before a value are ignored.
-.Sh TEMPLATE SYNTAX
-The variables set in a config file can be used inside templates, but not pages.
+.Sh TEMPLATES
+A template (block) is text.
+Variables are replaced with the values set in the config files.
 .Pp
 The possible operators for variables are:
 .Bl -tag -width Ds
@@ -113,7 +119,7 @@ For example in a HTML item template:
 			<time datetime="${updated}">${updated}</time>
 		</p>
 	</header>
-	%{htmlfile}
+	%{contentfile}
 </article>
 .Ed
 .Sh EXIT STATUS

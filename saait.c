@@ -405,7 +405,7 @@ main(int argc, char *argv[])
 	struct variable *c, *v;
 	DIR *bdir, *idir;
 	struct dirent be, ie, *br, *ir;
-	char file[PATH_MAX + 1], htmlfile[PATH_MAX + 1], path[PATH_MAX + 1];
+	char file[PATH_MAX + 1], contentfile[PATH_MAX + 1], path[PATH_MAX + 1];
 	char outputfile[PATH_MAX + 1], *p, *filename;
 	size_t i, j, k, templateslen;
 	int argi, r;
@@ -515,28 +515,29 @@ main(int argc, char *argv[])
 		c = readconfig(argv[i]);
 
 		if ((p = strrchr(argv[i], '.')))
-			r = snprintf(htmlfile, sizeof(htmlfile), "%.*s.html",
+			r = snprintf(contentfile, sizeof(contentfile), "%.*s.html",
 			             (int)(p - argv[i]), argv[i]);
 		else
-			r = snprintf(htmlfile, sizeof(htmlfile), "%s.html", argv[i]);
-		if (r < 0 || (size_t)r >= sizeof(htmlfile)) {
+			r = snprintf(contentfile, sizeof(contentfile), "%s.html", argv[i]);
+		if (r < 0 || (size_t)r >= sizeof(contentfile)) {
 			fprintf(stderr, "path truncated for file: '%s'\n", argv[i]);
 			exit(1);
 		}
-		/* set htmlfile, but allow to override it */
-		setvar(&c, newvar("htmlfile", htmlfile), 0);
+		/* set contentfile, but allow to override it */
+		setvar(&c, newvar("contentfile", contentfile), 0);
 
-		/* set HTML output filename (with part removed), but allow to
-		   override it */
-		if ((p = strrchr(htmlfile, '/')))
-			filename = &htmlfile[p - htmlfile + 1];
-		else
-			filename = htmlfile;
-
-		if ((v = getvar(c, "filename")))
+		if ((v = getvar(c, "filename"))) {
 			filename = v->value;
-		else
+		} else {
+			/* set output filename (with path removed), but allow
+			   to override it */
+			if ((p = strrchr(contentfile, '/')))
+				filename = &contentfile[p - contentfile + 1];
+			else
+				filename = contentfile;
+
 			setvar(&c, newvar("filename", filename), 0);
+		}
 
 		/* item blocks */
 		for (j = 0; j < templateslen; j++) {
