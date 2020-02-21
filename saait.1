@@ -183,24 +183,6 @@ To synchronize files, you can securely transfer them via SSH using rsync:
 rsync -av output/ user@somehost:/var/www/htdocs/
 .Ed
 .El
-.Pp
-Below is another example to use
-.Nm
-with Markdown:
-.Pp
-A possible method could be to just convert the Markdown to HTML and to
-run
-.Nm
-after that as usual.
-.Pp
-In this example it uses smu for the Markdown processor, available at:
-.Lk https://github.com/Gottox/smu :
-.Bd -literal
-cd pages
-for f in *.md; do
-	smu -n < "$f" > "$(basename "$f" .md).html"
-done
-.Ed
 .Sh TRIVIA
 The most boring static page generator.
 .Pp

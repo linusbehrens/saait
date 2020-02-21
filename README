@@ -50,6 +50,21 @@ Dependencies: make, xdotool, entr.
 	fi
 
 
+Using Markdown
+--------------
+
+A possible method could be to just convert the Markdown to HTML and to run
+saait after that as usual.
+
+In this example it uses smu for the Markdown processor, available at:
+https://github.com/Gottox/smu:
+
+	cd pages
+	for f in *.md; do
+		smu -n < "$f" > "$(basename "$f" .md).html"
+	done
+
+
 Documentation
 -------------
 
@@ -223,19 +238,6 @@ EXAMPLES
 	  rsync:
 
 	  rsync -av output/ user@somehost:/var/www/htdocs/
-
-     Below is another example to use saait with Markdown:
-
-     A possible method could be to just convert the Markdown to HTML and to
-     run saait after that as usual.
-
-     In this example it uses smu for the Markdown processor, available at:
-     https://github.com/Gottox/smu:
-
-     cd pages
-     for f in *.md; do
-	     smu -n < "$f" > "$(basename "$f" .md).html"
-     done
 
 TRIVIA
      The most boring static page generator.
