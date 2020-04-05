@@ -421,9 +421,9 @@ main(int argc, char *argv[])
 		if (argi + 1 >= argc)
 			usage(argv[0]);
 		switch (argv[argi][1]) {
-		case 'c': configfile = argv[argi + 1]; break;
-		case 'o': outputdir = argv[argi + 1]; break;
-		case 't': templatedir = argv[argi + 1]; break;
+		case 'c': configfile = argv[++argi]; break;
+		case 'o': outputdir = argv[++argi]; break;
+		case 't': templatedir = argv[++argi]; break;
 		default: usage(argv[0]); break;
 		}
 	}
