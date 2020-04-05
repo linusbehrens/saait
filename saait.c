@@ -483,8 +483,8 @@ main(int argc, char *argv[])
 				        path, ir->d_name);
 				exit(1);
 			}
-			b->data = readfile(file);
 			b->name = estrdup(file);
+			b->data = readfile(file);
 		}
 		closedir(idir);
 	}
@@ -564,8 +564,9 @@ main(int argc, char *argv[])
 				fclose(templates[j].fp);
 			} else {
 				b = &templates[j].blocks[BlockItem];
-				writepage(templates[j].fp, b->name, argv[i], c,
-				          b->data);
+				if (b->name)
+					writepage(templates[j].fp, b->name,
+					          argv[i], c, b->data);
 			}
 		}
 		freevars(c);
