@@ -404,7 +404,7 @@ main(int argc, char *argv[])
 	struct block *b;
 	struct variable *c, *v;
 	DIR *bdir, *idir;
-	struct dirent be, ie, *br, *ir;
+	struct dirent *ir, *br;
 	char file[PATH_MAX + 1], contentfile[PATH_MAX + 1], path[PATH_MAX + 1];
 	char outputfile[PATH_MAX + 1], *p, *filename;
 	size_t i, j, k, templateslen;
@@ -438,7 +438,7 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 
-	while (!readdir_r(bdir, &be, &br) && br) {
+	while ((br = readdir(bdir))) {
 		if (br->d_name[0] == '.')
 			continue;
 
@@ -466,7 +466,7 @@ main(int argc, char *argv[])
 		memset(t, 0, sizeof(struct template));
 		t->name = estrdup(br->d_name);
 
-		while (!readdir_r(idir, &ie, &ir) && ir) {
+		while ((ir = readdir(idir))) {
 			if (!strncmp(ir->d_name, "header.", sizeof("header.") - 1))
 				b = &(t->blocks[BlockHeader]);
 			else if (!strncmp(ir->d_name, "item.", sizeof("item.") - 1))
