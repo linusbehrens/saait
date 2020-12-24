@@ -40,7 +40,7 @@ This script monitors pages for changes and for new files in the directory then
 regenerates static files if this happens. If successful then refreshes the
 current window/tab in Firefox.
 
-Dependencies: make, xdotool, entr.
+Dependencies: make, xdotool, entr (https://eradman.com/entrproject/).
 
 	#!/bin/sh
 	if test x"$1" = x"rebuild"; then
