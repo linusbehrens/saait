@@ -12,6 +12,11 @@ body {
 article, figcaption, figure, header, main, nav {
 	display: block;
 }
+/* center images */
+img {
+	display: block;
+	margin: 0 auto;
+}
 table, img {
 	border: 0;
 }
@@ -77,4 +82,23 @@ code {
 }
 .hidden {
 	display: none;
+}
+@media (prefers-color-scheme: dark) {
+	body {
+		background-color: #000;
+		color: #bdbdbd;
+	}
+	code {
+		background-color: #111;
+		border-color: #222;
+	}
+	hr {
+		border-color: #222;
+	}
+	a {
+		color: #56c8ff;
+	}
+	#main {
+		border-top: 3px solid #222;
+	}
 }
