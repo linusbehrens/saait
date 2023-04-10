@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${lang}">
-	<title type="text">${sitetitle}</title>
-	<subtitle type="text">${description}</subtitle>
+	<title>${sitetitle}</title>
+	<subtitle>${description}</subtitle>
 	<updated>${siteupdated}T00:00:00Z</updated>
 	<link rel="alternate" type="text/html" href="${siteurl}" />
 	<id>${siteurl}/atom_content.xml</id>
